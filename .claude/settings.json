@@ -67,6 +67,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "//": "first .java write of a session is bounced with the java-code-style rules, so they are always in context",
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/java-style-gate.sh\""
+          }
+        ]
+      }
     ]
   },
   "autoMemoryEnabled": false
