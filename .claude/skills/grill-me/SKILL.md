@@ -1,6 +1,6 @@
 ---
 name: grill-me
-description: Interviews you relentlessly about a plan, one question at a time, until you share an understanding. Invoked via /grill-me.
+description: Interviews you relentlessly about a plan, one question at a time, until you share an understanding. Invoked via /grill-me or when the user says "grill me"
 disable-model-invocation: true
 ---
 
