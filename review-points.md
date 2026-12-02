@@ -106,11 +106,13 @@ ticket: victorrentea/petclinic#37
 - file: petclinic-backend/src/main/java/victor/training/petclinic/domain/Visit.java:31
 - source: human
 - confidence: 1.0
+- why: The human decided LAZY with the visit queries left as they are, Q&A.md:9.
 
 ### Combo on New Visit, plain select on Edit Visit
 - file: petclinic-frontend/src/app/visits/visit-form/visit-form.component.html:31
 - source: human
 - confidence: 1.0
+- why: The human decided the combo for booking and a plain select for editing, Q&A.md:6.
 
 ### A visit without a vet reads "none"
 - file: petclinic-frontend/src/app/visits/visit-vet/visit-vet.component.ts:11
