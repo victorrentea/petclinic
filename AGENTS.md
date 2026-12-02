@@ -155,7 +155,8 @@ REST Contract:
 ## Domain Model
 Core entities and relationships:
 - **Owner** 1→N **Pet** N→1 **PetType**
-- **Pet** 1→N **Visit**
+- **Pet** 1→N **Visit** N→1 **Vet** (optional: `visits.vet_id` is NULL when no vet was picked, and on every
+  visit booked before V4)
 - **Vet** N→N **Specialty** (via `vet_specialties` join table)
 - **User** 1→N **Role**
 
