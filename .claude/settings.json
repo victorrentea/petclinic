@@ -67,6 +67,47 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "//": "4m45s after Claude asks you something and you don't answer: bell + 'Master, you are losing money. Come back.'",
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/losing-money.sh\"",
+            "timeout": 330,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt",
+        "hooks": [
+          {
+            "//": "same alarm for an unanswered permission prompt",
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/losing-money.sh\"",
+            "timeout": 330,
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "//": "same alarm when Claude's turn ends and you don't come back",
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/losing-money.sh\"",
+            "timeout": 330,
+            "async": true
+          }
+        ]
+      }
     ]
   },
   "autoMemoryEnabled": false
