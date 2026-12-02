@@ -46,6 +46,7 @@ public class VetRestController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole(@roles.VET_ADMIN, @roles.OWNER_ADMIN)") // owner admins pick a vet when booking
     @ApiResponse(responseCode = "200", description = "OK",
             content = @Content(mediaType = "application/json",
                     array = @ArraySchema(schema = @Schema(implementation = VetDto.class)),

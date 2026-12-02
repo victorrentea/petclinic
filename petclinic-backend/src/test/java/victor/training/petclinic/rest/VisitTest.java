@@ -3,6 +3,7 @@ package victor.training.petclinic.rest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +60,9 @@ public class VisitTest {
 
     @Autowired
     VetRepository vetRepository;
+
+    @Autowired
+    EntityManager entityManager;
 
     int visitId;
     int petId;
@@ -288,6 +292,8 @@ public class VisitTest {
                 .content(mapper.writeValueAsString(update))
                 .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk());
+        entityManager.flush(); // read vet_id back from the table, not from this test's persistence context
+        entityManager.clear();
 
         assertThat(callGet(visitId).getVetId()).isEqualTo(other.getId());
     }
