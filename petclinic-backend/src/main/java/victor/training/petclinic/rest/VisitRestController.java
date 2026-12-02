@@ -12,6 +12,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import victor.training.petclinic.Critical;
 import victor.training.petclinic.mapper.VisitMapper;
 import victor.training.petclinic.domain.Visit;
 import victor.training.petclinic.repository.VisitRepository;
@@ -91,6 +92,7 @@ public class VisitRestController {
     // on a private, self-invoked method (Spring AOP would not) — keeping the
     // repository-only, no-service-layer house style.
     @WithSpan("book-visit")
+    @Critical // a visit that fails to book is a lost appointment
     private int bookVisit(VisitDto visitDto) {
         log.info("Booking visit for pet {}: {}", visitDto.getPetId(), visitDto.getDescription());
         Visit visit = visitMapper.toVisit(visitDto);
