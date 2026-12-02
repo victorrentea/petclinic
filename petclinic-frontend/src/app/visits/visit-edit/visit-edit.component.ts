@@ -9,6 +9,8 @@ import {ActivatedRoute, Router} from '@angular/router';
 import * as moment from 'moment';
 import {OwnerService} from '../../owners/owner.service';
 import {PetService} from '../../pets/pet.service';
+import {VetService} from '../../vets/vet.service';
+import {Vet} from '../../vets/vet';
 
 @Component({
   selector: 'app-visit-edit',
@@ -20,12 +22,14 @@ export class VisitEditComponent implements OnInit {
   currentPet: Pet;
   currentOwner: Owner;
   currentPetType: PetType;
+  vets: Vet[] = [];
   updateSuccess = false;
   errorMessage: string;
 
   constructor(private visitService: VisitService,
               private petService: PetService,
               private ownerService: OwnerService,
+              private vetService: VetService,
               private route: ActivatedRoute,
               private router: Router) {
     this.visit = {} as Visit;
@@ -38,7 +42,8 @@ export class VisitEditComponent implements OnInit {
     const visitId = this.route.snapshot.params.id;
     this.visitService.getVisitById(visitId).subscribe(
       visit => {
-        this.visit = visit;
+        // a visit without a vet must preselect "-- none --", which is bound to null, not undefined
+        this.visit = {...visit, vetId: visit.vetId ?? null};
         this.petService.getPetById(visit.petId).subscribe(
           pet => {
             this.currentPet = pet;
@@ -52,6 +57,7 @@ export class VisitEditComponent implements OnInit {
         )
       },
       error => this.errorMessage = error as any);
+    this.vetService.getVets().subscribe(vets => this.vets = vets);
   }
 
   onSubmit(visit: Visit) {

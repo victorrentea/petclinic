@@ -9,6 +9,8 @@ import {Owner} from '../../owners/owner';
 
 import * as moment from 'moment';
 import {OwnerService} from '../../owners/owner.service';
+import {VetService} from '../../vets/vet.service';
+import {Vet} from '../../vets/vet';
 
 @Component({
   selector: 'app-visit-add',
@@ -21,12 +23,14 @@ export class VisitAddComponent implements OnInit {
   currentPet: Pet;
   currentOwner: Owner;
   currentPetType: PetType;
+  vets: Vet[] = [];
   addedSuccess = false;
   errorMessage: string;
 
   constructor(private visitService: VisitService,
               private petService: PetService,
               private ownerService: OwnerService,
+              private vetService: VetService,
               private router: Router,
               private route: ActivatedRoute) {
     this.visit = {} as Visit;
@@ -51,6 +55,7 @@ export class VisitAddComponent implements OnInit {
         )
       },
       error => this.errorMessage = error as any);
+    this.vetService.getVets().subscribe(vets => this.vets = vets);
   }
 
   onSubmit(visit: Visit) {
