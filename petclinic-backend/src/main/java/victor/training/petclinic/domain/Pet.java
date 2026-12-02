@@ -21,6 +21,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.validation.ValidationException;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.PastOrPresent;
 
@@ -53,6 +54,22 @@ public class Pet {
         List<Visit> sortedVisits = new ArrayList<>(visits);
         PropertyComparator.sort(sortedVisits, new MutableSortDefinition("date", false, false));
         return Collections.unmodifiableList(sortedVisits);
+    }
+
+    /** A visit can't predate the pet, nor be booked more than a year ahead (#40). */
+    public void checkVisitDate(LocalDate visitDate) {
+        if (visitDate == null) {
+            return;
+        }
+        LocalDate latest = LocalDate.now().plusYears(1);
+        if (birthDate != null && visitDate.isBefore(birthDate)) {
+            throw new ValidationException(
+                    "Visit date " + visitDate + " is before " + name + " was born (" + birthDate + ")");
+        }
+        if (visitDate.isAfter(latest)) {
+            throw new ValidationException(
+                    "Visit date " + visitDate + " is more than one year ahead (latest " + latest + ")");
+        }
     }
 
     public void addVisit(Visit visit) {
