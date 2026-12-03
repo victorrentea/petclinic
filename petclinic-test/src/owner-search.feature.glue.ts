@@ -26,20 +26,24 @@ async function expectOwnersListed(world: PlaywrightWorld, expected: string[]): P
 }
 
 /**
- * Remembers every owner the clinic holds, after checking that the ones the
- * Background names are among them — so a changed seed (Flyway's
- * db/seed/R__seed.sql, which the feature asks for with @fixture:default) fails on
- * the Given instead of looking like a broken search.
+ * Checks that the owners the Background names are in the clinic, and remembers the first page
+ * and the total the API answers with — so a changed seed (Flyway's db/seed/R__seed.sql, which
+ * the feature asks for with @fixture:default) fails on the Given instead of looking like a
+ * broken search.
  */
 Given('the clinic has these owners', async function (this: PlaywrightWorld, owners: DataTable) {
-  const {data} = await axios.get(`${API_BASE}/owners`, {timeout: 10_000});
-  if (!Array.isArray(data) || data.length === 0) {
+  const {data: firstPage} = await axios.get(`${API_BASE}/owners`, {timeout: 10_000});
+  if (!firstPage?.totalElements) {
     throw new Error('The API returned no owners — is the backend up, and was the DB reset to ' +
       'the @fixture:default this feature declares?');
   }
-  const names: string[] = data.map(fullName);
-  expect(names).toEqual(expect.arrayContaining(owners.raw().map(([name]) => name.trim())));
-  this.allOwnerNames = names;
+  for (const [name] of owners.raw()) {
+    const lastName = name.trim().split(' ').pop();
+    const {data} = await axios.get(`${API_BASE}/owners`, {params: {lastName, size: 20}, timeout: 10_000});
+    expect(data.content.map(fullName)).toContain(name.trim());
+  }
+  this.firstPageOwnerNames = firstPage.content.map(fullName);
+  this.ownerCount = firstPage.totalElements;
 });
 
 When('I open the owners page', async function (this: PlaywrightWorld) {
@@ -54,6 +58,12 @@ Then('exactly these owners are listed: {string}', async function (this: Playwrig
   await expectOwnersListed(this, namesIn(owners));
 });
 
-Then('every owner in the clinic is listed', async function (this: PlaywrightWorld) {
-  await expectOwnersListed(this, this.requireAllOwnerNames());
+Then('the first 10 owners by name are listed', async function (this: PlaywrightWorld) {
+  await expectOwnersListed(this, this.requireOwnerDirectory().firstPageOwnerNames);
+});
+
+Then('the last page button counts every owner in the clinic, 10 a page', async function (this: PlaywrightWorld) {
+  const {ownerCount} = this.requireOwnerDirectory();
+  const lastPage = String(Math.ceil(ownerCount / 10));
+  await expect.poll(() => new OwnersPage(this.page).pageLinksText()).toMatch(new RegExp(`\\b${lastPage}$`));
 });

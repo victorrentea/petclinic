@@ -77,3 +77,130 @@ display:none;
     align-items: flex-start;
   }
 }
+
+/* Fixed widths: with the default auto layout every page and sort re-measured the columns
+  from the rows it happened to show, so the headers jumped around on each click. */
+.owners-grid {
+  table-layout: fixed;
+}
+
+.owners-grid th:nth-child(1) { width: 23%; }
+.owners-grid th:nth-child(2) { width: 27%; }
+.owners-grid th:nth-child(3) { width: 15%; }
+.owners-grid th:nth-child(4) { width: 18%; }
+.owners-grid th:nth-child(5) { width: 17%; }
+
+.owners-grid td {
+  overflow-wrap: anywhere;
+}
+
+/* Find Owner on the same row as the last name it searches for */
+.owner-search-row {
+  display: flex;
+  gap: 12px;
+}
+
+.owner-search-row .form-control {
+  flex: 1;
+}
+
+/* Add Owner sits on the paginator's bar, at its left end */
+.owners-footer {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding-left: 8px;
+}
+
+.owners-footer mat-paginator {
+  margin-left: auto;
+}
+
+/* Material's paginator only offers "Items per page" here: no range text, no arrows of its own */
+:host ::ng-deep .owners-footer .mat-mdc-paginator-range-actions {
+  display: none;
+}
+
+/* Numbered pages, left of "Items per page" */
+.owners-pages,
+.owners-page-numbers {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.owners-pages {
+  padding: 0 8px 0 16px;
+}
+
+.owners-arrow {
+  border: none;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.owners-arrow:disabled {
+  color: #ccc;
+  background: white;
+  cursor: default;
+}
+
+.owners-page {
+  min-width: 32px;
+  height: 32px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+.owners-page:hover {
+  background: #f0f0f0;
+}
+
+.owners-page.active {
+  background: #34302d;
+  border-color: #34302d;
+  color: white;
+  cursor: default;
+}
+
+.owners-pages-gap {
+  padding: 0 4px;
+}
+
+/* Sortable headers always show their arrow, grey; the active sort's arrow is bright white.
+  Material hides an inactive arrow with an inline opacity, hence !important. */
+:host ::ng-deep .owners-grid .mat-sort-header-arrow {
+  opacity: 0.45 !important;
+  color: #9a9a9a;
+}
+
+:host ::ng-deep .owners-grid .mat-sort-header-container:not(.mat-sort-header-sorted) .mat-sort-header-arrow {
+  /* Material parks an idle arrow 25% low and slides it up on hover: pinned, it stays still */
+  transform: translateY(0) !important;
+}
+
+:host ::ng-deep .owners-grid .mat-sort-header-sorted .mat-sort-header-arrow {
+  opacity: 1 !important;
+  color: white;
+}
+
+/* Long pages: the column titles stay at the top of the window, the page buttons at its bottom.
+  Sticky needs no scrolling ancestor in between, hence no overflow on the table wrapper. */
+#ownersTable {
+  overflow: visible;
+}
+
+.owners-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.owners-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.08);
+}

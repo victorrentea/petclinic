@@ -24,7 +24,8 @@ Feature: Search owners by last name
       | Zzzz   |                              |
 
   @generate_sequence
-  Scenario: Searching with an empty last name lists every owner
+  Scenario: Searching with an empty last name lists the first page of 10 owners and the total of all owners
     When I open the owners page
     And I search owners for ""
-    Then every owner in the clinic is listed
+    Then the first 10 owners by name are listed
+    And the last page button counts every owner in the clinic, 10 a page
