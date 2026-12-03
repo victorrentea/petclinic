@@ -8,6 +8,7 @@
 
     "playwright": {
       "//": "In case MCPs are disabled, tell agent to use playwright cli",
+      "//2": "Întotdeauna, când instalez o librărie NPM, s-o iei din Artifactory intern, JFrog, de la adresa bla, bla, bla. Niciodată de pe NPM central. Retine asta pe viitor global pe masina mea.",
       "command": "npx",
       "args": [
         "@playwright/mcp@latest",
