@@ -1,6 +1,8 @@
 package victor.training.petclinic.domain;
 
 import java.time.LocalDate;
+
+import org.hibernate.annotations.BatchSize;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -48,6 +50,7 @@ public class Pet {
     private Owner owner;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "pet", fetch = FetchType.LAZY)
+    @BatchSize(size = 50) // the visits of all the pets on a page of owners in one query
     private Set<Visit> visits = new HashSet<>();
 
     public List<Visit> getVisitsSortedByDate() {
