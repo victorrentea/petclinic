@@ -18,6 +18,13 @@ schema: spec-driven
 #       - Always state what is out of scope
 #     tasks:
 #       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Write it for the business (the product owner), not for engineers - no endpoints, JSON, HTTP codes, class, file, table or library names; say what users see and can do
+    - Open with a picture as a visual anchor - a mockup of the screen after the change, or a simple diagram - as an SVG next to proposal.md, embedded with ![...](...), and rendered once to check it reads well
+    - Every technical detail (API contract, breaking changes, code and tests touched) goes to design.md
+  design:
+    - This is the engineers' document - it carries the technical detail kept out of proposal.md, including any **BREAKING** API change
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
