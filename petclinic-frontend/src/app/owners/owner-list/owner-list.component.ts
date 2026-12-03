@@ -100,7 +100,7 @@ export class OwnerListComponent implements OnInit, OnDestroy {
     for (const key of Object.keys(next) as (keyof OwnerQuery)[]) {
       queryParams[key] = next[key] === DEFAULT_OWNER_QUERY[key] ? null : next[key];
     }
-    this.router.navigate([], {relativeTo: this.route, queryParams});
+    void this.router.navigate([], {relativeTo: this.route, queryParams});
   }
 }
 
