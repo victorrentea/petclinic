@@ -8,12 +8,9 @@ Diagrams are rendered live via the public [PlantUML proxy](https://plantuml.com/
 
 ### Packages (logical architecture)
 
-Source: [`packages.puml`](packages.puml). Validated by `PackagesArchTest`: every package in code must appear here, and ArchUnit asserts cross-package deps match the diagram.
+Source: [`packages.md`](packages.md), a Mermaid diagram that GitHub renders natively. Validated by `PackagesArchTest`: every package in code must appear here, and ArchUnit asserts cross-package deps match the diagram (ArchUnit only reads PlantUML, so the test translates the Mermaid block into a throwaway `.puml` under `target/`).
 
-One reading convention, project-agnostic — the recipe is written out at the top of `packages.puml` so it can be copied into any codebase that guards its packages with ArchUnit:
-- **Red double-headed line = cycle.** A bidirectional dependency is drawn as a single red line with an arrowhead at each end. ArchUnit's PlantUML parser can't read `<-->` arrows, so each red line is backed by two `-[hidden]->` arrows, which it *does* parse as the two directed dependencies. No such cycle exists today.
-
-![Packages](https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/victorrentea/petclinic/main/petclinic-backend/docs/packages.puml)
+Each box is `id["..package"]`, where the label is the ArchUnit package pattern. A cycle is drawn as a single `a <--> b` line, which the test reads as the two directed dependencies. No such cycle exists today.
 
 ### Conceptual model (hand-arranged map of the domain)
 

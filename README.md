@@ -117,7 +117,7 @@ When done, prompt it: Turn the lessons you learned into a reusable skill, script
 
 Start an agent in **your** project and prompt it: 
 From the https://github.com/victorrentea/petclinic repo adopt…
-- `packages.puml` kept in sync with code structure via tests.
+- `packages.md` (Mermaid) kept in sync with code structure via tests.
 - `DomainModel.puml` generated from code via reflection.
 - `ConceptualModel.drawio.png` unit-tested vs code using reflection.
 - `DB.puml` built from from the incremental DB scripts.
@@ -165,7 +165,7 @@ and compares it against the code.
 ![Database](https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/victorrentea/petclinic/main/petclinic-backend/docs/generated/DB.puml)
 
 ### Packages (logical architecture)
-![Packages](https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/victorrentea/petclinic/main/petclinic-backend/docs/packages.puml)
+Mermaid, rendered by GitHub: [`packages.md`](petclinic-backend/docs/packages.md)
 
 ### E2E sequence (from real traces)
 ![E2E sequence](https://www.plantuml.com/plantuml/proxy?cache=no&src=https://raw.githubusercontent.com/victorrentea/petclinic/main/petclinic-test/generated/add-visit.spec.ts.add-a-visit-to-an-existing-pet-from-the-owner-detail-page.genseq.puml)

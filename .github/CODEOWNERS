@@ -17,7 +17,7 @@
 /petclinic-backend/docs/generated/DomainModel.puml  @victorrentea/tech-leads
 
 # Logical Architecture
-/petclinic-backend/docs/packages.puml       @victorrentea/tech-leads
+/petclinic-backend/docs/packages.md         @victorrentea/tech-leads
 /petclinic-backend/docs/c4model.c1+c2.dsl   @victorrentea/tech-leads
 /petclinic-backend/docs/c4model.c3.dsl      @victorrentea/tech-leads
 
