@@ -582,7 +582,7 @@ export interface operations {
         page?: number;
         /** @description Owners per page, 1 to 20 */
         size?: number;
-        /** @description `name` (first name, then last name) or `city`, optionally followed by `,asc` or `,desc` */
+        /** @description `name` (first name first) or `city`, optionally `,asc` or `,desc` */
         sort?: string;
       };
     };

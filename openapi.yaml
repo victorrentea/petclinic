@@ -217,8 +217,7 @@ paths:
           default: 10
           maximum: 20
           minimum: 1
-      - description: "`name` (first name, then last name) or `city`, optionally followed\
-          \ by `,asc` or `,desc`"
+      - description: "`name` (first name first) or `city`, optionally `,asc` or `,desc`"
         in: query
         name: sort
         required: false

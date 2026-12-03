@@ -100,7 +100,7 @@ public class OwnerRestController {
             @Parameter(description = "Owners per page, 1 to 20") @RequestParam(name = "size",
                     defaultValue = "10") @Min(1) @Max(20) int size,
             @Parameter(
-                    description = "`name` (first name, then last name) or `city`, optionally followed by `,asc` or `,desc`") @RequestParam(
+                    description = "`name` (first name first) or `city`, optionally `,asc` or `,desc`") @RequestParam(
                             name = "sort", defaultValue = "name,asc") String sort) {
         Page<Owner> owners = ownerRepository.findByLastNameStartingWith(lastName,
                 PageRequest.of(page, size, OwnerSort.parse(sort)));
