@@ -3,6 +3,7 @@ New conversations in this folder auto-load this file.
 Add to rules here to prevent repeating AI fail/slop.
 Carefully review its contents at every retrospective to remove: obvious, duplication, conflicts, drift, CYA comments.
 
+
 ## AGENTS.md is the single source of truth
 Claude Code: never write rules into `CLAUDE.md`.
 GitHub Copilot: never write rules into `.github/copilot-instructions.md`.
@@ -178,3 +179,4 @@ Core entities and relationships:
 - Before any git commit, make sure to update any drifted knowledge in AGENTS.md, keeping it under 200 lines: move details into separate docs that AGENTS.md links to (progressive disclosure)
 - An AI-made commit ends with `Co-Authored-By: <Model> (effort: <level>, context: <window>)`, e.g. `Co-Authored-By: Claude Opus 5.5 (effort: high, context: 1M)` — no `<noreply@anthropic.com>`
 
+- !IMPORTANT: La începutul oricărei conversații noi, salută-mă cu "⭐Hi Neo".
