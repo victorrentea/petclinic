@@ -84,20 +84,20 @@
         "serve": {
           "builder": "@angular-builders/custom-webpack:dev-server",
           "options": {
-            "browserTarget": "petclinic-angular:build",
+            "buildTarget": "petclinic-angular:build",
             "proxyConfig": "proxy.conf.js",
             "host": "127.0.0.1"
           },
           "configurations": {
             "production": {
-              "browserTarget": "petclinic-angular:build:production"
+              "buildTarget": "petclinic-angular:build:production"
             }
           }
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
           "options": {
-            "browserTarget": "petclinic-angular:build"
+            "buildTarget": "petclinic-angular:build"
           }
         },
         "test": {
