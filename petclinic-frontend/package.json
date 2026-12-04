@@ -13,8 +13,7 @@
     "test": "ng test",
     "test-headless": "ng test --no-watch --no-progress --browsers=ChromeHeadlessCI",
     "lint": "ng lint",
-    "test:arch": "node --test scripts/packages-arch.test.mjs",
-    "e2e": "ng e2e"
+    "test:arch": "node --test scripts/packages-arch.test.mjs"
   },
   "private": true,
   "dependencies": {
@@ -54,14 +53,12 @@
     "@angular/language-service": "22.3.2",
     "@stoplight/spectral-cli": "^6.16.0",
     "@types/jasmine": "~3.6.0",
-    "@types/jasminewd2": "~2.0.2",
     "@types/node": "^12.11.1",
     "angular-eslint": "^22.8.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.0",
     "jasmine-core": "~3.6.0",
-    "jasmine-spec-reporter": "~5.0.0",
     "karma": "~6.4.4",
     "karma-chrome-launcher": "~3.1.0",
     "karma-cli": "~1.0.1",
@@ -69,8 +66,6 @@
     "karma-jasmine": "~4.0.0",
     "karma-jasmine-html-reporter": "^1.5.0",
     "openapi-typescript": "^7.13.0",
-    "protractor": "~7.0.0",
-    "source-map-explorer": "^1.5.0",
     "typescript": "6.0.3",
     "typescript-eslint": "^8.74.0"
   },
