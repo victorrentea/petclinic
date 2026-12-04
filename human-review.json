@@ -121,7 +121,7 @@
       },
       "system": "PetClinic",
       "containers": {
-        "Browser": {"kind": "container", "tech": "Angular 16"},
+        "Browser": {"kind": "container", "tech": "Angular 22"},
         "Client": {"as": "Spring Boot test"},
         "Test": {"as": "Spring Boot test"},
         "Spring Boot test": {"drop": true},

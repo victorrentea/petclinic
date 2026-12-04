@@ -1,6 +1,6 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpResponse } from '@angular/common/http';
+import { HttpResponse, provideHttpClient, withXhr } from '@angular/common/http';
 
 import { HttpErrorHandler } from '../error.service';
 import { SpecialtyService } from './specialty.service';
@@ -18,8 +18,7 @@ describe('SpecialtyService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [SpecialtyService, HttpErrorHandler]
+      providers: [SpecialtyService, HttpErrorHandler, provideHttpClient(withXhr()), provideHttpClientTesting()]
     });
     httpTestingController = TestBed.inject(HttpTestingController);
     specialtyService = TestBed.inject(SpecialtyService);

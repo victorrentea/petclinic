@@ -1,14 +1,5 @@
-# Angular 16 refuses Node below ^16.14 || ^18.10; the tag this file used to carry (16.3)
-# was under that floor and could never have built this app.
-FROM node:18-bookworm-slim AS build
-
-# @parcel/watcher is pinned at 2.0.4, which predates the per-platform prebuilt packages,
-# so on any machine that is not the one that wrote the lockfile it compiles itself from
-# source. Everything else in the lockfile — esbuild included — has its linux binaries
-# listed, so this toolchain exists for that single dependency.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 make g++ \
-    && rm -rf /var/lib/apt/lists/*
+# Angular 22 refuses Node outside ^22.22.3 || ^24.15.0 || >=26 (angular.dev/reference/versions).
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 COPY package.json package-lock.json ./
