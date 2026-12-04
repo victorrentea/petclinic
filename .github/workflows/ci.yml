@@ -69,10 +69,10 @@ jobs:
             gitleaks git --redact --no-banner -c .config/gitleaks.toml --log-opts="${base}..HEAD" .
           fi
 
-      # ── Hook parity: pre-push rejects added lines over 120 chars (Java + TS).
+      # ── Hook parity: pre-push rejects added lines over 120 characters (Java + TS).
       #    Re-run it here so `git push --no-verify` can't bypass it. Same script,
       #    same range-scoping as the hook: only the lines this push/PR introduces. ──
-      - name: Keep <= 120 chars / line — backstops the pre-push hook
+      - name: Keep <= 120 characters / line — backstops the pre-push hook
         run: |
           zero='0000000000000000000000000000000000000000'
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -122,10 +122,10 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Set up Node 20
+      - name: Set up Node 22
         uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: petclinic-frontend/package-lock.json
 
@@ -234,14 +234,48 @@ jobs:
           git commit -m 'chore(guardrail): regenerate diagrams, DB.sql, and api-types.ts [skip ci]'
           git push
 
+      # Dependabot runs get no Actions secrets, so SONAR_TOKEN is empty there.
       - name: SonarCloud Scan
+        if: github.actor != 'dependabot[bot]'
         uses: SonarSource/sonarqube-scan-action@v8
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: SonarCloud Quality Gate check
+        if: github.actor != 'dependabot[bot]'
         uses: SonarSource/sonarqube-quality-gate-action@v1
         timeout-minutes: 5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  # A green dependency fix merges itself: any Dependabot PR (security fix or minor/patch bump;
+  # majors are ignored in dependabot.yml) and the weekly security-autofix PR opened by Claude.
+  # It merges as Victor (AUTOMERGE_TOKEN): the main ruleset lets no bot update main, and a merge
+  # made with GITHUB_TOKEN would not trigger CI on main. See docs/dependency-security.md.
+  auto-merge:
+    needs: build
+    if: >-
+      github.event_name == 'push' &&
+      (startsWith(github.ref_name, 'dependabot/') || startsWith(github.ref_name, 'claude/'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: ${{ github.ref_name }}
+      TESTED_SHA: ${{ github.sha }}
+    steps:
+      - name: Squash-merge the PR whose head this run tested
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::AUTOMERGE_TOKEN is not set (Actions + Dependabot secrets): leaving the PR for Victor."
+            exit 0
+          fi
+          mergeable='.isCrossRepository == false and
+            ((env.BRANCH | startswith("dependabot/")) or (.title | startswith("[security-autofix]")))'
+          pr=$(gh pr list --head "$BRANCH" --state open --json number,title,isCrossRepository \
+            --jq "[.[] | select($mergeable)][0].number // empty")
+          if [ -z "$pr" ]; then echo "No auto-mergeable PR open for $BRANCH"; exit 0; fi
+          gh pr merge "$pr" --squash --admin --delete-branch --match-head-commit "$TESTED_SHA"

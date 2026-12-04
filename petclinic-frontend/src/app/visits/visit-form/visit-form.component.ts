@@ -1,11 +1,13 @@
-import {Component, EventEmitter, Input, OnChanges, Output} from '@angular/core';
+import {Component, EventEmitter, Input, OnChanges, Output, ChangeDetectionStrategy} from '@angular/core';
 import {Visit} from '../visit';
 import {Vet} from '../../vets/vet';
 
 /** The date + description + vet form shared by New Visit and Edit Visit. */
 @Component({
   selector: 'app-visit-form',
-  templateUrl: './visit-form.component.html'
+  templateUrl: './visit-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class VisitFormComponent implements OnChanges {
   @Input() visit: Visit;

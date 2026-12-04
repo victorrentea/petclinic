@@ -52,7 +52,7 @@ mvn help:evaluate -Dexpression=project.dependencyManagement -DforceStdout \
 Output → it is managed: **omit** the version (or override the property).
 No output → it is unmanaged: add a property-backed version.
 
-## State of this repo (`petclinic-backend/pom.xml`, parent `spring-boot-starter-parent` 3.5.11)
+## State of this repo (`petclinic-backend/pom.xml`, parent `spring-boot-starter-parent` 3.5.16)
 
 | artifact | managed by parent? | correct form |
 | --- | --- | --- |
