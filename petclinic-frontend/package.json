@@ -79,5 +79,8 @@
     "source-map-explorer": "^1.5.0",
     "ts-node": "~4.1.0",
     "typescript": "4.9.5"
+  },
+  "overrides": {
+    "piscina": "^4.9.4"
   }
 }
