@@ -76,7 +76,7 @@ export class OwnerListComponent implements OnInit, OnDestroy {
   }
 
   addOwner() {
-    this.router.navigate(['/owners/add']);
+    void this.router.navigate(['/owners/add']);
   }
 
   private load(state: GridState): Observable<LoadResult> {
@@ -87,7 +87,7 @@ export class OwnerListComponent implements OnInit, OnDestroy {
   }
 
   private navigate(state: GridState) {
-    this.router.navigate([], {relativeTo: this.route, queryParams: withoutDefaults(state)});
+    void this.router.navigate([], {relativeTo: this.route, queryParams: withoutDefaults(state)});
   }
 }
 
