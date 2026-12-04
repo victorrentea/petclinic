@@ -1,3 +1,28 @@
+.owners-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.owners-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.owners-search-label {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: normal;
+}
+
+.owners-search-input {
+  flex: 1;
+}
+
 #ownersByLastName
 {
 display:none;
@@ -76,4 +101,42 @@ display:none;
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+#ownersTable ::ng-deep .mat-mdc-paginator-container {
+  justify-content: center;
+}
+
+#ownersTable .table {
+  margin-bottom: 0;
+  /* column widths must not depend on the rows of the current page, or headers jump when sorting/paging */
+  table-layout: fixed;
+}
+
+.col-name { width: 22%; }
+.col-address { width: 26%; }
+.col-city { width: 15%; }
+.col-telephone { width: 18%; }
+.col-pets { width: 19%; }
+
+#ownersTable td,
+#ownersTable .ownerPets div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#ownersTable mat-paginator {
+  border-top: 1px solid rgb(52, 48, 45);
+}
+
+.find-owner-button,
+.find-owner-button:hover,
+.find-owner-button:focus {
+  background-color: rgb(109, 179, 63);
+  color: #fff;
+}
+
+.find-owner-button:hover {
+  filter: brightness(0.9);
 }

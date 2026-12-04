@@ -2,25 +2,15 @@
   <div class="container xd-container">
     <h2>Owners</h2>
 
-    <form method="get"
-          class="form-horizontal" id="search-owner-form">
-      <div class="form-group">
-        <div class="control-group" id="lastNameGroup">
-          <label class="col-sm-2 control-label">Last name </label>
-          <div class="col-sm-10">
-            <input class="form-control" size="30"
-              maxlength="80" id="lastName" name="lastName" [(ngModel)]="lastName" value=""/> <span class="help-inline"></span>
-          </div>
-        </div>
-      </div>
-      <div class="form-group">
-        <div class="col-sm-offset-2 col-sm-10">
-          <button type="submit" class="btn btn-default" (click)="searchByLastName(lastName)">Find
-            Owner</button>
-        </div>
-      </div>
-
-    </form>
+    <div class="owners-toolbar">
+      <form method="get" class="owners-search" id="search-owner-form">
+        <label for="lastName" class="owners-search-label">Last name</label>
+        <input class="form-control owners-search-input" maxlength="80" id="lastName" name="lastName"
+          [(ngModel)]="lastName"/>
+        <button type="submit" class="btn btn-default find-owner-button" (click)="searchByLastName(lastName)">Find Owner</button>
+      </form>
+      <button *ngIf="ownerPage || errorMessage" class="btn btn-default" (click)="addOwner()">Add Owner</button>
+    </div>
 
     <div *ngIf="errorMessage" class="alert alert-danger error-message" role="alert">{{ errorMessage }}</div>
     <div *ngIf="ownerPage?.totalElements === 0">No owners with last name starting with "{{ state.lastName }}".</div>
@@ -28,6 +18,13 @@
       <table class="table table-striped"
         matSort [matSortActive]="sortActive" [matSortDirection]="sortDirection" matSortDisableClear
         (matSortChange)="onSortChange($event)">
+        <colgroup>
+          <col class="col-name"/>
+          <col class="col-address"/>
+          <col class="col-city"/>
+          <col class="col-telephone"/>
+          <col class="col-pets"/>
+        </colgroup>
         <thead>
         <tr>
           <th mat-sort-header="name">Name</th>
@@ -40,12 +37,13 @@
 
         <tbody>
         <tr *ngFor="let owner of ownerPage.content">
-          <td class="ownerFullName"><a routerLink="/owners/{{owner.id}}">{{ owner.firstName }} {{ owner.lastName }}</a></td>
-          <td>{{ owner.address }}</td>
-          <td>{{ owner.city }}</td>
-          <td>{{ owner.telephone }}</td>
-          <td>
-            <div *ngFor="let pet of owner.pets">{{ pet.name }}</div>
+          <td class="ownerFullName" [appTip]="owner.lastName + ', ' + owner.firstName" appTipOnlyIfTruncated><a
+            routerLink="/owners/{{owner.id}}">{{ owner.lastName }}, {{ owner.firstName }}</a></td>
+          <td [appTip]="owner.address" appTipOnlyIfTruncated>{{ owner.address }}</td>
+          <td [appTip]="owner.city" appTipOnlyIfTruncated>{{ owner.city }}</td>
+          <td [appTip]="owner.telephone" appTipOnlyIfTruncated>{{ owner.telephone }}</td>
+          <td class="ownerPets">
+            <div *ngFor="let pet of owner.pets" [appTip]="pet.name" appTipOnlyIfTruncated>{{ pet.name }}</div>
           </td>
         </tr>
         </tbody>
@@ -53,9 +51,6 @@
       <mat-paginator [length]="ownerPage.totalElements" [pageIndex]="state.page" [pageSize]="state.size"
         [pageSizeOptions]="pageSizeOptions" showFirstLastButtons
         (page)="onPage($event)"></mat-paginator>
-    </div>
-    <div>
-      <button *ngIf="ownerPage || errorMessage" class="btn btn-default" (click)="addOwner()">Add Owner</button>
     </div>
   </div>
 </div>

@@ -10,6 +10,7 @@ import {OwnersRoutingModule} from './owners-routing.module';
 import {PetsModule} from '../pets/pets.module';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatSortModule} from '@angular/material/sort';
+import {DesignSystemModule} from '../design-system/design-system.module';
 
 @NgModule({
   imports: [
@@ -18,7 +19,8 @@ import {MatSortModule} from '@angular/material/sort';
     OwnersRoutingModule,
     PetsModule,
     MatPaginatorModule,
-    MatSortModule
+    MatSortModule,
+    DesignSystemModule
   ],
   declarations: [
     OwnerListComponent,

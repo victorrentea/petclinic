@@ -60,8 +60,9 @@ describe('OwnerListComponent', () => {
     openWith({});
 
     expect(getOwners).toHaveBeenCalledWith({lastName: '', page: 0, size: 10, sort: 'name,asc'});
-    expect(fixture.debugElement.query(By.css('.ownerFullName')).nativeElement.innerText).toBe('George Franklin');
+    expect(fixture.debugElement.query(By.css('.ownerFullName')).nativeElement.innerText).toBe('Franklin, George');
   });
+
 
   it('a search goes back to the first page, keeping size and sort', () => {
     openWith({page: '3', size: '5', sort: 'city,desc'});

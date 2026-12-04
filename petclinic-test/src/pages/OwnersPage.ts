@@ -6,7 +6,7 @@ export class OwnersPage {
   readonly heading: Locator;
   readonly lastNameSearch: Locator;
   readonly findOwnerButton: Locator;
-  /** One cell per owner listed, reading "First Last". */
+  /** One cell per owner listed, reading "Last, First". */
   readonly ownerNames: Locator;
   /** The paginator's "1 – 10 of 27". */
   readonly rangeLabel: Locator;

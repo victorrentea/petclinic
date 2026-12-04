@@ -48,7 +48,7 @@ test('edits an owner from their own page and the change sticks', async ({page}) 
   const lastName = uniqueLastName();
   const owners = await addOwner(page, lastName);
   await owners.searchByLastName(lastName);
-  const ada = await owners.openOwner(`Ada ${lastName}`);
+  const ada = await owners.openOwner(`${lastName}, Ada`);
 
   const form = await ada.editOwner();
   // The form renders empty and is filled when the owner arrives; typing before that is
