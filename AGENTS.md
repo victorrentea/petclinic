@@ -79,6 +79,9 @@ checks and what each of them asserts are described in [GUARDRAILS.md](GUARDRAILS
 Before changing how the layers, the database or the notification call work, read the decisions
 and their reasons in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+A vulnerable dependency is fixed and merged by bots (Dependabot + a weekly Claude run in the
+cloud), as described in [docs/dependency-security.md](docs/dependency-security.md).
+
 ### Frontend UX design system
 `petclinic-frontend/src/app/design-system/` holds the standardised widgets. Every
 single-select in a form goes through `<app-combo>` (`ComboComponent`), a
