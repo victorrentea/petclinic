@@ -22,37 +22,40 @@
 
     </form>
 
-    <div *ngIf="!owners">No owners with LastName starting with "{{lastName}}"</div>
-    <div class="table-responsive" id="ownersTable"  *ngIf="owners">
-      <table class="table table-striped">
+    <div *ngIf="errorMessage" class="alert alert-danger error-message" role="alert">{{ errorMessage }}</div>
+    <div *ngIf="ownerPage?.totalElements === 0">No owners with last name starting with "{{ state.lastName }}".</div>
+    <div class="table-responsive" id="ownersTable" *ngIf="ownerPage?.totalElements > 0">
+      <table class="table table-striped"
+        matSort [matSortActive]="sortActive" [matSortDirection]="sortDirection" matSortDisableClear
+        (matSortChange)="onSortChange($event)">
         <thead>
         <tr>
-          <th>Name</th>
+          <th mat-sort-header="name">Name</th>
           <th>Address</th>
-          <th>City</th>
+          <th mat-sort-header="city">City</th>
           <th>Telephone</th>
           <th>Pets</th>
         </tr>
         </thead>
 
         <tbody>
-        <tr *ngFor="let owner of owners">
-          <td class="ownerFullName"><a routerLink="/owners/{{owner.id}}" routerLinkActive="active"
-            (click)="onSelect(owner)">{{ owner.firstName }} {{ owner.lastName }}</a></td>
+        <tr *ngFor="let owner of ownerPage.content">
+          <td class="ownerFullName"><a routerLink="/owners/{{owner.id}}">{{ owner.firstName }} {{ owner.lastName }}</a></td>
           <td>{{ owner.address }}</td>
           <td>{{ owner.city }}</td>
           <td>{{ owner.telephone }}</td>
           <td>
-        <tr *ngFor="let pet of owner.pets">
-          {{ pet.name }}
-        </tr>
-        </td>
+            <div *ngFor="let pet of owner.pets">{{ pet.name }}</div>
+          </td>
         </tr>
         </tbody>
       </table>
-      <div>
-        <button *ngIf="isOwnersDataReceived" class="btn btn-default" (click)="addOwner()">Add Owner</button>
-      </div>
+      <mat-paginator [length]="ownerPage.totalElements" [pageIndex]="state.page" [pageSize]="state.size"
+        [pageSizeOptions]="pageSizeOptions" showFirstLastButtons
+        (page)="onPage($event)"></mat-paginator>
+    </div>
+    <div>
+      <button *ngIf="ownerPage || errorMessage" class="btn btn-default" (click)="addOwner()">Add Owner</button>
     </div>
   </div>
 </div>

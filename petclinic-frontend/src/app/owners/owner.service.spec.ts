@@ -48,14 +48,31 @@ describe('OwnerService', () => {
     httpTestingController.verify();
   });
 
-  it('should return expected owners (called once)', () => {
+  it('getOwners builds the query string from the given fields', () => {
+    const page = {content: expectedOwners, totalElements: 27, page: 2, size: 5};
     ownerService
-      .getOwners()
-      .subscribe((owners) => expect(owners).toEqual(expectedOwners), fail);
+      .getOwners({lastName: 'Fr', page: 2, size: 5, sort: 'city,desc'})
+      .subscribe((result) => expect(result).toEqual(page), fail);
 
-    const req = httpTestingController.expectOne(ownerService.entityUrl);
+    const req = httpTestingController.expectOne(
+      ownerService.entityUrl + '?lastName=Fr&page=2&size=5&sort=city,desc');
     expect(req.request.method).toEqual('GET');
-    req.flush(expectedOwners);
+    req.flush(page);
+  });
+
+  it('getOwners leaves out the fields not given', () => {
+    ownerService.getOwners({lastName: '', page: undefined}).subscribe();
+
+    httpTestingController.expectOne(ownerService.entityUrl).flush({content: [], totalElements: 0, page: 0, size: 10});
+  });
+
+  it('getOwners rethrows a failure', () => {
+    let failed = false;
+    ownerService.getOwners().subscribe(fail, () => failed = true);
+
+    httpTestingController.expectOne(ownerService.entityUrl).flush('boom', {status: 500, statusText: 'Server Error'});
+
+    expect(failed).toBe(true);
   });
 
   it('search the owner by id', () => {
@@ -129,17 +146,5 @@ describe('OwnerService', () => {
     expect(req.request.method).toEqual('DELETE');
     expect(req.request.body).toEqual(null);
     req.flush(null);
-  });
-
-  it('search owners by last name prefix', () => {
-    ownerService.searchOwners('Fr').subscribe((owners) => {
-      expect(owners).toEqual(expectedOwners);
-    });
-
-    const req = httpTestingController.expectOne(
-      ownerService.entityUrl + '?lastName=Fr'
-    );
-    expect(req.request.method).toEqual('GET');
-    req.flush(expectedOwners);
   });
 });

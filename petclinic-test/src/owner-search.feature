@@ -24,7 +24,21 @@ Feature: Search owners by last name
       | Zzzz   |                              |
 
   @generate_sequence
-  Scenario: Searching with an empty last name lists every owner
+  Scenario: Searching with an empty last name lists the first page of owners
     When I open the owners page
     And I search owners for ""
-    Then every owner in the clinic is listed
+    Then the first page of owners is listed, out of every owner in the clinic
+
+  Scenario: Going back from an owner keeps the page and the sort
+    When I open the owners page
+    And I sort the owners by "City" descending
+    And I go to the next page of owners
+    And I open the first owner listed and go back
+    Then the same owners are listed, in the same order
+    And the grid is still on the same page and sort
+
+  Scenario: Telephone is not sortable
+    When I open the owners page
+    And I click the "Telephone" column header
+    Then the grid is still on the same page and sort
+    And the same owners are listed, in the same order

@@ -74,6 +74,19 @@
 8. **The `OwnerService.getOwners(query)` error path rethrows** rather than resolving to an empty page, so the
    component can tell "empty" apart from "failed" (Q12). Its other methods keep their current handler.
 
+## Index validation (100k owners, embedded Postgres, `EXPLAIN ANALYZE`)
+
+Page 3 of 10 rows (`LIMIT 10 OFFSET 20`), unfiltered (`last_name LIKE '%'`, as Spring Data sends it):
+
+| Query | Plan | Execution |
+|---|---|---|
+| `ORDER BY last_name, first_name, id` | Index Scan using `owners_name_idx` | 0.064 ms |
+| `ORDER BY last_name DESC, first_name DESC, id DESC` | Index Scan Backward using `owners_name_idx` | 0.052 ms |
+| `ORDER BY city, id` | Index Scan using `owners_city_idx` | 0.058 ms |
+| `ORDER BY city DESC, id DESC` | Index Scan Backward using `owners_city_idx` | 0.059 ms |
+| `WHERE last_name LIKE 'PotterC1%' ORDER BY name` | Index Scan using `owners_last_name_prefix_idx` + Sort of the matches | 0.025 ms |
+| `count(*) WHERE last_name LIKE 'PotterC1%'` | Index Only Scan using `owners_last_name_prefix_idx` | 0.027 ms |
+
 ## Risks / Trade-offs
 
 - [Breaking API shape] → The only consumer is our grid (checked in `Deployment.drawio.png` and the code). It ships

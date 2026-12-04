@@ -32,7 +32,8 @@ async function expectOwnersListed(world: PlaywrightWorld, expected: string[]): P
  * the Given instead of looking like a broken search.
  */
 Given('the clinic has these owners', async function (this: PlaywrightWorld, owners: DataTable) {
-  const {data} = await axios.get(`${API_BASE}/owners`, {timeout: 10_000});
+  // Sorted by name, as the grid is by default; 100 is the largest page the API serves.
+  const {data: {content: data}} = await axios.get(`${API_BASE}/owners?size=100`, {timeout: 10_000});
   if (!Array.isArray(data) || data.length === 0) {
     throw new Error('The API returned no owners — is the backend up, and was the DB reset to ' +
       'the @fixture:default this feature declares?');
@@ -54,6 +55,57 @@ Then('exactly these owners are listed: {string}', async function (this: Playwrig
   await expectOwnersListed(this, namesIn(owners));
 });
 
-Then('every owner in the clinic is listed', async function (this: PlaywrightWorld) {
-  await expectOwnersListed(this, this.requireAllOwnerNames());
+Then('the first page of owners is listed, out of every owner in the clinic', async function (this: PlaywrightWorld) {
+  const allOwners = this.requireAllOwnerNames();
+  const owners = new OwnersPage(this.page);
+  await expect.poll(() => owners.listedOwnerNames(), {timeout: 10_000}).toEqual(allOwners.slice(0, 10));
+  await expect(owners.rangeLabel).toHaveText(new RegExp(`of ${allOwners.length}\\s*$`));
+});
+
+/** Runs `action` and waits until the owners grid has rendered the answer to the request it caused. */
+async function andWaitForOwners(world: PlaywrightWorld, expectedQuery: string, action: () => Promise<void>) {
+  await Promise.all([
+    world.page.waitForResponse((r) => r.url().includes('/api/owners?') && r.url().includes(expectedQuery)),
+    action(),
+  ]);
+  await expect(new OwnersPage(world.page).ownerNames.first()).toBeVisible();
+}
+
+When('I sort the owners by {string} descending', async function (this: PlaywrightWorld, column: string) {
+  const owners = new OwnersPage(this.page);
+  await expect(owners.ownerNames.first()).toBeVisible({timeout: 10_000});
+  const key = column.toLowerCase();
+  await andWaitForOwners(this, `sort=${key},asc`, () => owners.clickColumnHeader(column));
+  await andWaitForOwners(this, `sort=${key},desc`, () => owners.clickColumnHeader(column));
+});
+
+When('I go to the next page of owners', async function (this: PlaywrightWorld) {
+  const owners = new OwnersPage(this.page);
+  await andWaitForOwners(this, 'page=1', () => owners.goToNextPage());
+  await expect(owners.rangeLabel).toHaveText(/^\s*11 – 20 of/);
+  this.listedOwnerNames = await owners.listedOwnerNames();
+  this.ownersUrl = this.page.url();
+});
+
+When('I click the {string} column header', async function (this: PlaywrightWorld, column: string) {
+  const owners = new OwnersPage(this.page);
+  await expect(owners.ownerNames.first()).toBeVisible({timeout: 10_000});
+  this.listedOwnerNames = await owners.listedOwnerNames();
+  this.ownersUrl = this.page.url();
+  await owners.clickColumnHeader(column);
+});
+
+When('I open the first owner listed and go back', async function (this: PlaywrightWorld) {
+  const owners = new OwnersPage(this.page);
+  await owners.openOwner(this.listedOwnerNames![0]);
+  await this.page.goBack();
+});
+
+Then('the same owners are listed, in the same order', async function (this: PlaywrightWorld) {
+  const owners = new OwnersPage(this.page);
+  await expect.poll(() => owners.listedOwnerNames(), {timeout: 10_000}).toEqual(this.listedOwnerNames);
+});
+
+Then('the grid is still on the same page and sort', async function (this: PlaywrightWorld) {
+  expect(this.page.url()).toBe(this.ownersUrl);
 });

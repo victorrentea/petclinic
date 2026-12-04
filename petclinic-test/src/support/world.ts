@@ -52,6 +52,9 @@ export class PlaywrightWorld extends World {
   visitDescription?: string;
   // Set by the owner-search scenarios: every owner the API knows, by full name.
   allOwnerNames?: string[];
+  // The owners grid as last seen, to compare against after navigating away and back.
+  listedOwnerNames?: string[];
+  ownersUrl?: string;
   // Set only for @generate_sequence scenarios: the title + start of the Tempo
   // search window whose traces become a sequence diagram.
   traceTitle?: string;
