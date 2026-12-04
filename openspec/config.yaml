@@ -1,0 +1,43 @@
+schema: spec-driven
+githubCopilot:
+  cloudAgent: true
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+
+rules:
+  proposal:
+    - Audience is a non-technical product owner, so use plain words a 13-year-old understands (ELI13)
+    - Describe what users see and why it matters; no class, file, endpoint, HTTP status, SQL, index or framework names
+    - When scope is narrowed or a request is pushed back, say so and give the reason in user terms
+    - Impact lists only affected screens, users and release coupling; every technical detail goes to design.md
+  design:
+    - Audience is engineers; it holds everything technical kept out of proposal.md (API contract, breaking changes, affected code, tests, docs)
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
