@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Visit} from '../visit';
 import {VisitService} from '../visit.service';
 import {Router} from '@angular/router';
@@ -6,7 +6,9 @@ import {Router} from '@angular/router';
 @Component({
   selector: 'app-visit-list',
   templateUrl: './visit-list.component.html',
-  styleUrls: ['./visit-list.component.css']
+  styleUrls: ['./visit-list.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class VisitListComponent implements OnInit {
 

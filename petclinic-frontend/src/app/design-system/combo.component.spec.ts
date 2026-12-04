@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {FormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
@@ -10,7 +10,9 @@ import {DesignSystemModule} from './design-system.module';
       <app-combo name="type" [required]="required" [(ngModel)]="selected"
         [options]="options" [valueKey]="valueKey" [placeholder]="placeholder"
         inputId="type"></app-combo>
-    </form>`
+    </form>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 class HostComponent {
   options: any[] = [{id: 1, name: 'cat'}, {id: 2, name: 'dog'}];

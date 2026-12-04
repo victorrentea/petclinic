@@ -14,7 +14,7 @@ Full-stack PetClinic application, managing veterinary clinic operations (owners,
 
 **Structure:**
 - `petclinic-backend/` - Spring Boot 3.5 REST API (Java 21), Maven-built
-- `petclinic-frontend/` - Angular 16 SPA (Angular Material + Bootstrap 3), npm built
+- `petclinic-frontend/` - Angular 22 SPA (Angular Material + Bootstrap 3), npm built
 - `notification-service/` - Spring Boot app on :8090 that texts owners; the backend POSTs to it after every booked visit
 - `petclinic-commons/` - jar both apps depend on, `mvn install`ed first; every call crossing it is traced (AspectJ)
 
@@ -79,6 +79,9 @@ checks and what each of them asserts are described in [GUARDRAILS.md](GUARDRAILS
 
 Before changing how the layers, the database or the notification call work, read the decisions
 and their reasons in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+A vulnerable dependency is fixed and merged by bots (Dependabot + a weekly Claude run in the
+cloud), as described in [docs/dependency-security.md](docs/dependency-security.md).
 
 ### Frontend UX design system
 `petclinic-frontend/src/app/design-system/` holds the standardised widgets. Every
@@ -161,7 +164,7 @@ Core entities and relationships:
 - **User** 1→N **Role**
 
 ## Java Code Style
-- Keep <= 120 chars / line
+- Keep <= 120 characters / line
 - Keep methods under 30 lines
 - Use constructor injection in src/main, `@Autowired` only in tests
 - Use `@Transactional` only when strictly necessary to wrap 2+ DB updates

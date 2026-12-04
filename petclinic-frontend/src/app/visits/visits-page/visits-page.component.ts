@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ActivatedRoute, Params, Router} from '@angular/router';
 import {Sort, SortDirection} from '@angular/material/sort';
 import {PageEvent} from '@angular/material/paginator';
@@ -11,6 +11,8 @@ import {VisitPage, VisitRow} from '../visit';
   selector: 'app-visits-page',
   templateUrl: './visits-page.component.html',
   styleUrls: ['./visits-page.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class VisitsPageComponent implements OnInit {
   readonly pageSizes = [5, 10, 20];
