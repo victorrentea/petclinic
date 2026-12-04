@@ -1,81 +1,48 @@
+# Security updates (on in repo settings) open a PR per vulnerable dependency at any time, majors included.
+# The weekly version updates below stay within minor/patch: a major is a migration, not a bump.
+# Green Dependabot PRs merge themselves (ci.yml, job auto-merge). See docs/dependency-security.md.
 version: 2
+
 updates:
   - package-ecosystem: "maven"
-    directory: "/petclinic-backend"
-    schedule:
+    directories:
+      - "/petclinic-backend"
+      - "/petclinic-commons"
+      - "/notification-service"
+      - "/petclinic-chatbot"
+      - "/petclinic-database"
+      - "/refactoring-tools"
+    schedule: &weekly
       interval: "weekly"
       day: "monday"
       time: "09:00"
       timezone: "Etc/UTC"
-    labels:
-      - "dependencies"
-      - "backend"
-    reviewers:
-      - "victorrentea"
+    labels: ["dependencies", "backend"]
     open-pull-requests-limit: 5
+    ignore: &no-majors
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
-      backend-minor-patch:
+      maven-minor-patch: &minor-patch
         patterns: ["*"]
-        update-types:
-          - "minor"
-          - "patch"
-
-  - package-ecosystem: "maven"
-    directory: "/petclinic-database"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "Etc/UTC"
-    labels:
-      - "dependencies"
-      - "database"
-    reviewers:
-      - "victorrentea"
-    open-pull-requests-limit: 5
-    groups:
-      database-minor-patch:
-        patterns: ["*"]
-        update-types:
-          - "minor"
-          - "patch"
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "npm"
-    directory: "/petclinic-frontend"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "Etc/UTC"
-    labels:
-      - "dependencies"
-      - "frontend"
-    reviewers:
-      - "victorrentea"
+    directories:
+      - "/petclinic-frontend"
+      - "/petclinic-test"
+    schedule: *weekly
+    labels: ["dependencies", "frontend"]
     open-pull-requests-limit: 5
+    ignore: *no-majors
     groups:
-      frontend-minor-patch:
-        patterns: ["*"]
-        update-types:
-          - "minor"
-          - "patch"
+      npm-minor-patch: *minor-patch
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-      timezone: "Etc/UTC"
-    labels:
-      - "dependencies"
-      - "ci"
-    reviewers:
-      - "victorrentea"
+    schedule: *weekly
+    labels: ["dependencies", "ci"]
     open-pull-requests-limit: 5
     groups:
-      actions-minor-patch:
+      actions:
         patterns: ["*"]
-        update-types:
-          - "minor"
-          - "patch"
