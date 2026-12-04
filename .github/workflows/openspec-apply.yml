@@ -50,7 +50,7 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
           cache-dependency-path: petclinic-frontend/package-lock.json
 
@@ -71,7 +71,7 @@ jobs:
             --model ${{ inputs.model }}
             --dangerously-skip-permissions
           prompt: |
-            You run unattended on a throwaway GitHub Actions runner (Ubuntu, Java 21, Node 20,
+            You run unattended on a throwaway GitHub Actions runner (Ubuntu, Java 21, Node 22,
             Docker + docker compose available). Nobody will answer questions: decide and go on.
 
             GOAL: implement the WHOLE OpenSpec change in one go.

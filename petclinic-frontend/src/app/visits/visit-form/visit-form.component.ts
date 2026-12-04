@@ -1,10 +1,11 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core';
+import {Component, EventEmitter, Input, Output, ChangeDetectionStrategy} from '@angular/core';
 import {Visit} from '../visit';
 
 /** The date + description form shared by New Visit and Edit Visit. */
 @Component({
   selector: 'app-visit-form',
   templateUrl: './visit-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class VisitFormComponent {

@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import {ComponentFixture, TestBed, waitForAsync} from '@angular/core/testing';
 import {FormsModule} from '@angular/forms';
 import {By} from '@angular/platform-browser';
@@ -11,6 +11,7 @@ import {DesignSystemModule} from './design-system.module';
         [options]="options" [valueKey]="valueKey" [placeholder]="placeholder"
         inputId="type"></app-combo>
     </form>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class HostComponent {

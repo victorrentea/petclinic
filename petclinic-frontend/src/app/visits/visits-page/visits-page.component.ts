@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {finalize} from 'rxjs/operators';
 import {VisitService} from '../visit.service';
 import {Visit} from '../visit';
@@ -7,6 +7,7 @@ import {Visit} from '../visit';
   selector: 'app-visits-page',
   templateUrl: './visits-page.component.html',
   styleUrls: ['./visits-page.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class VisitsPageComponent implements OnInit {

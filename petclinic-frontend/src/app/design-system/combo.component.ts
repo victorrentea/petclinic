@@ -1,4 +1,4 @@
-import {Component, forwardRef, HostBinding, Input} from '@angular/core';
+import {Component, forwardRef, HostBinding, Input, ChangeDetectionStrategy} from '@angular/core';
 import {ControlValueAccessor, NG_VALUE_ACCESSOR} from '@angular/forms';
 
 export type ComboCompareFn = (a: any, b: any) => boolean;
@@ -16,6 +16,7 @@ export type ComboCompareFn = (a: any, b: any) => boolean;
   templateUrl: './combo.component.html',
   styleUrls: ['./combo.component.css'],
   providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ComboComponent), multi: true}],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ComboComponent implements ControlValueAccessor {

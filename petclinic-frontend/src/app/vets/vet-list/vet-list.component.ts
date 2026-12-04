@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Vet} from '../vet';
 import {VetService} from '../vet.service';
 import {Router} from '@angular/router';
@@ -8,6 +8,7 @@ import { finalize } from 'rxjs/operators';
   selector: 'app-vet-list',
   templateUrl: './vet-list.component.html',
   styleUrls: ['./vet-list.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class VetListComponent implements OnInit {

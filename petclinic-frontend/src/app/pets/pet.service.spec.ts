@@ -1,6 +1,6 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpResponse, provideHttpClient } from '@angular/common/http';
+import { HttpResponse, provideHttpClient, withXhr } from '@angular/common/http';
 
 import { HttpErrorHandler } from '../error.service';
 import { PetService } from './pet.service';
@@ -18,7 +18,7 @@ describe('PetService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PetService, HttpErrorHandler, provideHttpClient(), provideHttpClientTesting()]
+      providers: [PetService, HttpErrorHandler, provideHttpClient(withXhr()), provideHttpClientTesting()]
     });
     httpTestingController = TestBed.inject(HttpTestingController);
     petService = TestBed.inject(PetService);

@@ -1,6 +1,6 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpResponse, provideHttpClient } from '@angular/common/http';
+import { HttpResponse, provideHttpClient, withXhr } from '@angular/common/http';
 
 import { HttpErrorHandler } from '../error.service';
 import { OwnerService } from './owner.service';
@@ -33,7 +33,7 @@ describe('OwnerService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [OwnerService, HttpErrorHandler, provideHttpClient(), provideHttpClientTesting()]
+      providers: [OwnerService, HttpErrorHandler, provideHttpClient(withXhr()), provideHttpClientTesting()]
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);

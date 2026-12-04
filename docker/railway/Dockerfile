@@ -18,11 +18,8 @@ COPY petclinic-backend/pom.xml .
 COPY petclinic-backend/src ./src
 RUN mvn -q -B clean package -DskipTests
 
-# Same toolchain as petclinic-frontend/Dockerfile, which explains it.
-FROM node:18-bookworm-slim AS frontend
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 make g++ \
-    && rm -rf /var/lib/apt/lists/*
+# Same Node as petclinic-frontend/Dockerfile, which explains it.
+FROM node:22-bookworm-slim AS frontend
 WORKDIR /app
 COPY petclinic-frontend/package.json petclinic-frontend/package-lock.json ./
 RUN npm ci
