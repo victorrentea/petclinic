@@ -40,5 +40,6 @@ function nativeTitleHits() {
 test('no native title tooltips in src/app', () => {
   const hits = nativeTitleHits();
   assert.deepEqual(hits, [],
-    `Native title tooltips are slow and unstyleable — use [appTip] from the design system instead:\n${hits.join('\n')}`);
+    'Native title tooltips are slow and unstyleable — use [appTip] from the design system instead:\n'
+      + hits.join('\n'));
 });

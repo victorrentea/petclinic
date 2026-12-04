@@ -7,7 +7,8 @@
         <label for="lastName" class="owners-search-label">Last name</label>
         <input class="form-control owners-search-input" maxlength="80" id="lastName" name="lastName"
           [(ngModel)]="lastName"/>
-        <button type="submit" class="btn btn-default find-owner-button" (click)="searchByLastName(lastName)">Find Owner</button>
+        <button type="submit" class="btn btn-default find-owner-button"
+          (click)="searchByLastName(lastName)">Find Owner</button>
       </form>
       <button *ngIf="ownerPage || errorMessage" class="btn btn-default" (click)="addOwner()">Add Owner</button>
     </div>

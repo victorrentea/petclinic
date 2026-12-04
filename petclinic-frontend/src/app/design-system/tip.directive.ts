@@ -1,4 +1,6 @@
-import {AfterViewInit, booleanAttribute, Directive, ElementRef, Input, NgZone, OnChanges, OnDestroy, OnInit} from '@angular/core';
+import {
+  AfterViewInit, booleanAttribute, Directive, ElementRef, Input, NgZone, OnChanges, OnDestroy, OnInit
+} from '@angular/core';
 
 const SHOW_DELAY_MS = 150;
 const GAP_PX = 10;
