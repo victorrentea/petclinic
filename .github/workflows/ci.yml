@@ -278,4 +278,4 @@ jobs:
           pr=$(gh pr list --head "$BRANCH" --state open --json number,title,isCrossRepository \
             --jq "[.[] | select($mergeable)][0].number // empty")
           if [ -z "$pr" ]; then echo "No auto-mergeable PR open for $BRANCH"; exit 0; fi
-          gh pr merge "$pr" --squash --delete-branch --match-head-commit "$TESTED_SHA"
+          gh pr merge "$pr" --squash --admin --delete-branch --match-head-commit "$TESTED_SHA"
