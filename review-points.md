@@ -1,9 +1,9 @@
 ---
-base: 482ee64a5bbd325be2ce96f6bb1f4a3f7b619c14
-audited-base: 482ee64a5bbd325be2ce96f6bb1f4a3f7b619c14
-audited-head: 8553b5e754feb439b07c25f4872d20dafffb7ca8
-implementation: 8553b5e754feb439b07c25f4872d20dafffb7ca8
-head: 8553b5e754feb439b07c25f4872d20dafffb7ca8
+base: 878150a5bdee39b6da3b1ad649e2938933beeba3
+audited-base: 878150a5bdee39b6da3b1ad649e2938933beeba3
+audited-head: 31767aa1d9f2c7348f0f2aa5e763759180e71c88
+implementation: 31767aa1d9f2c7348f0f2aa5e763759180e71c88
+head: 31767aa1d9f2c7348f0f2aa5e763759180e71c88
 reviewers: 4 read-only subagents (correctness, security, tests, ticket-fit) on Claude Fable 5.2, effort high
 harness: claude-code
 session: 24f31849-2321-4251-85cb-b55478d4c914

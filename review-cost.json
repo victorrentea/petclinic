@@ -2,8 +2,8 @@
   "schema": "review-cost/1",
   "harness": "claude-code",
   "recordedAt": "2026-12-02T21:06:43+00:00",
-  "base": "482ee64a5bbd325be2ce96f6bb1f4a3f7b619c14",
-  "implementation": "8553b5e754feb439b07c25f4872d20dafffb7ca8",
+  "base": "878150a5bdee39b6da3b1ad649e2938933beeba3",
+  "implementation": "31767aa1d9f2c7348f0f2aa5e763759180e71c88",
   "rounds": [
     "2026-12-02T21:06:43+00:00"
   ],
