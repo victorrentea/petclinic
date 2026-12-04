@@ -20,17 +20,30 @@ When('I click the {string} header {word}',
     }
   });
 
-// Plain code-point order: the database collates C.UTF-8, which is what Array.sort() does,
-// so "Ștefan" sorts after "Wendy" on both sides.
+// The stack's postgres:16 collates en_US.utf8 through glibc (pg_database.datcollate), not by
+// code point: letters first, case and diacritics as tie-breakers, spaces and punctuation
+// ignored. So "Ștefan" sorts between "Sherlock" and "Tintin", and "spayed" before
+// "spay/neuter". ICU agrees on every seeded value once it ignores punctuation too.
+const DATABASE_ORDER = new Intl.Collator('en', {ignorePunctuation: true});
+const CODE_POINT_ORDER = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+/** How the database compares what a column shows; a date is not text, and reads as ISO. */
+const comparatorOf = (column: VisitColumn) => (column === 'Date' ? CODE_POINT_ORDER : DATABASE_ORDER.compare);
+
 Then('the {string} values on the first page are in {word} order',
   async function (this: PlaywrightWorld, column: VisitColumn, direction: string) {
     const visits = new VisitsPage(this.page);
-    const inOrder = (v: string[]) => (direction === 'ascending' ? [...v].sort() : [...v].sort().reverse());
+    const compare = comparatorOf(column);
+    const sign = direction === 'ascending' ? 1 : -1;
+    // No pair out of order, rather than "equals my own re-sort": equal values are ordered by
+    // visit id, which the page does not show. Owner is ordered by first name, then last name;
+    // the cell reads the same way while no first name starts another (none does in the seed).
+    const inOrder = (v: string[]) => v.every((value, i) => i === 0 || sign * compare(v[i - 1], value) <= 0);
 
     // Polled, as Angular renders a beat after the response; a failure prints what was shown.
     const verdict = async () => {
       const shown = await visits.columnValues(column);
-      const ordered = shown.length === 10 && shown.join('\n') === inOrder(shown).join('\n');
+      const ordered = shown.length === 10 && inOrder(shown);
       return ordered ? 'a full first page, in order' : shown.join(' | ');
     };
     await expect.poll(verdict, {timeout: 10_000}).toBe('a full first page, in order');
