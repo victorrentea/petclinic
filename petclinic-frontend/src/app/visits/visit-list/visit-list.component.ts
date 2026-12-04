@@ -6,7 +6,8 @@ import {Router} from '@angular/router';
 @Component({
   selector: 'app-visit-list',
   templateUrl: './visit-list.component.html',
-  styleUrls: ['./visit-list.component.css']
+  styleUrls: ['./visit-list.component.css'],
+  standalone: false
 })
 export class VisitListComponent implements OnInit {
 

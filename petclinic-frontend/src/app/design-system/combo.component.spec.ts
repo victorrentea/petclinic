@@ -10,7 +10,8 @@ import {DesignSystemModule} from './design-system.module';
       <app-combo name="type" [required]="required" [(ngModel)]="selected"
         [options]="options" [valueKey]="valueKey" [placeholder]="placeholder"
         inputId="type"></app-combo>
-    </form>`
+    </form>`,
+  standalone: false
 })
 class HostComponent {
   options: any[] = [{id: 1, name: 'cat'}, {id: 2, name: 'dog'}];

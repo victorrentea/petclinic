@@ -5,7 +5,8 @@ import {environment} from '../../../environments/environment';
 @Component({
   selector: 'app-welcome',
   templateUrl: './welcome.component.html',
-  styleUrls: ['./welcome.component.css']
+  styleUrls: ['./welcome.component.css'],
+  standalone: false
 })
 export class WelcomeComponent implements OnInit {
 

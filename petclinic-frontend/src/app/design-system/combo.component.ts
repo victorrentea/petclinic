@@ -15,7 +15,8 @@ export type ComboCompareFn = (a: any, b: any) => boolean;
   selector: 'app-combo',
   templateUrl: './combo.component.html',
   styleUrls: ['./combo.component.css'],
-  providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ComboComponent), multi: true}]
+  providers: [{provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => ComboComponent), multi: true}],
+  standalone: false
 })
 export class ComboComponent implements ControlValueAccessor {
   /** The design-system marker every standardised combo carries into the DOM. */

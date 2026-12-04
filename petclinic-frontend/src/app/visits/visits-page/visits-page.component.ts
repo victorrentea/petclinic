@@ -7,6 +7,7 @@ import {Visit} from '../visit';
   selector: 'app-visits-page',
   templateUrl: './visits-page.component.html',
   styleUrls: ['./visits-page.component.css'],
+  standalone: false
 })
 export class VisitsPageComponent implements OnInit {
   visits: Visit[] = [];

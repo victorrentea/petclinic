@@ -4,7 +4,8 @@ import {Visit} from '../visit';
 /** The date + description form shared by New Visit and Edit Visit. */
 @Component({
   selector: 'app-visit-form',
-  templateUrl: './visit-form.component.html'
+  templateUrl: './visit-form.component.html',
+  standalone: false
 })
 export class VisitFormComponent {
   @Input() visit: Visit;

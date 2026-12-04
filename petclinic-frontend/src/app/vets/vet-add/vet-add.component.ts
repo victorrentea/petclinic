@@ -8,7 +8,8 @@ import {VetService} from '../vet.service';
 @Component({
   selector: 'app-vet-add',
   templateUrl: './vet-add.component.html',
-  styleUrls: ['./vet-add.component.css']
+  styleUrls: ['./vet-add.component.css'],
+  standalone: false
 })
 export class VetAddComponent implements OnInit {
   vet: Vet;
