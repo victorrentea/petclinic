@@ -2,6 +2,9 @@
 applyTo: "**/pom.xml"
 ---
 
+When you fix vulnerabilities and increase the versions of the various libraries, always prefer to to raise the the versions of the Spring Boot umbrella dependency management rather than individual libraries to evolve to avoid library conflicts. And also try to Avoid adding new libraries in the process.
+When when when when playing with library versions, first try to clean up the manually assigned versions of the libraries in the existing POM before adding new ones. No se me acasa ushor toto capco.
+
 # Maven versions: let the parent resolve them
 
 **Never hardcode a `<version>` that the parent POM or an imported BOM already manages.**
