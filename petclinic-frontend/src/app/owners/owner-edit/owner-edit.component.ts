@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { OwnerService } from '../owner.service';
 import { Owner } from '../owner';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +7,8 @@ import { ActivatedRoute, Router } from '@angular/router';
   selector: 'app-owner-edit',
   templateUrl: './owner-edit.component.html',
   styleUrls: ['./owner-edit.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class OwnerEditComponent implements OnInit {
   owner: Owner;

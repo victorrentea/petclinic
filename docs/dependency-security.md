@@ -22,7 +22,7 @@ would not trigger CI on `main`. Without the secret, the job warns and leaves the
 **Dependabot runs get no Actions secrets**, so SonarCloud is skipped for them; it runs again on
 `main` after the merge.
 
-**What stays manual:** a major upgrade (Angular 16 → 19+, Spring Boot 3 → 4). Both are
+**What stays manual:** a major upgrade (Angular 22 → 23, Spring Boot 3 → 4). Both are
 migrations: no bump fixes them, and the weekly run lists them in its PR instead of attempting them.
 
 ## Weekly security-autofix: the agent's instructions

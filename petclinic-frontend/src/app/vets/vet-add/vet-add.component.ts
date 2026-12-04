@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Specialty} from '../../specialties/specialty';
 import {SpecialtyService} from 'app/specialties/specialty.service';
 import {Vet} from '../vet';
@@ -8,7 +8,9 @@ import {VetService} from '../vet.service';
 @Component({
   selector: 'app-vet-add',
   templateUrl: './vet-add.component.html',
-  styleUrls: ['./vet-add.component.css']
+  styleUrls: ['./vet-add.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class VetAddComponent implements OnInit {
   vet: Vet;
@@ -30,12 +32,11 @@ export class VetAddComponent implements OnInit {
   }
 
   onSubmit(vet: Vet) {
-    vet.id = null;
     vet.specialties = [];
     if (this.selectedSpecialty.id !== undefined) {
       vet.specialties.push(this.selectedSpecialty);
     }
-    this.vetService.addVet(vet).subscribe(
+    this.vetService.addVet({...vet, id: null}).subscribe(
       newVet => {
         this.vet = newVet;
         this.gotoVetList();
