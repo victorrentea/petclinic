@@ -1,9 +1,9 @@
 ---
-base: 482ee64a5bbd325be2ce96f6bb1f4a3f7b619c14
-audited-base: 482ee64a5bbd325be2ce96f6bb1f4a3f7b619c14
-audited-head: d21158744e03c0b1167df0eb57be9089c71b1976
-implementation: d21158744e03c0b1167df0eb57be9089c71b1976
-head: d21158744e03c0b1167df0eb57be9089c71b1976
+base: 878150a5bdee39b6da3b1ad649e2938933beeba3
+audited-base: 878150a5bdee39b6da3b1ad649e2938933beeba3
+audited-head: 3a3549acf9d863cc332eeda63d97fbbad2dae723
+implementation: 3a3549acf9d863cc332eeda63d97fbbad2dae723
+head: 3a3549acf9d863cc332eeda63d97fbbad2dae723
 reviewers: 4 read-only Sonnet reviewers (correctness, security, ticket-fit, tests) + CI/SonarCloud
 harness: claude-code
 session: 1c2f57a0-d326-4ee3-931a-392042066103
