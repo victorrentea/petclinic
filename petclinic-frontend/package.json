@@ -68,7 +68,7 @@
     "karma-coverage-istanbul-reporter": "~3.0.2",
     "karma-jasmine": "~4.0.0",
     "karma-jasmine-html-reporter": "^1.5.0",
-    "openapi-typescript": "^6.7.6",
+    "openapi-typescript": "^7.13.0",
     "protractor": "~7.0.0",
     "source-map-explorer": "^1.5.0",
     "typescript": "6.0.3",
@@ -76,6 +76,9 @@
   },
   "overrides": {
     "http-proxy-middleware": "^4.2.2",
-    "terser": "^5.51.3"
+    "terser": "^5.51.3",
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

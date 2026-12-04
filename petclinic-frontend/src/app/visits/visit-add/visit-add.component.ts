@@ -56,13 +56,12 @@ export class VisitAddComponent implements OnInit {
   }
 
   onSubmit(visit: Visit) {
-    visit.id = null;
     const that = this;
 
     // format output from datepicker to short string yyyy-mm-dd format (rfc3339)
     visit.date = moment(visit.date).format('YYYY-MM-DD');
 
-    this.visitService.addVisit(visit).subscribe(
+    this.visitService.addVisit({...visit, id: null}).subscribe(
       newVisit => {
         this.visit = newVisit;
         this.addedSuccess = true;

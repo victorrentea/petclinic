@@ -32,12 +32,11 @@ export class VetAddComponent implements OnInit {
   }
 
   onSubmit(vet: Vet) {
-    vet.id = null;
     vet.specialties = [];
     if (this.selectedSpecialty.id !== undefined) {
       vet.specialties.push(this.selectedSpecialty);
     }
-    this.vetService.addVet(vet).subscribe(
+    this.vetService.addVet({...vet, id: null}).subscribe(
       newVet => {
         this.vet = newVet;
         this.gotoVetList();

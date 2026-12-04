@@ -46,11 +46,10 @@ export class PetAddComponent implements OnInit {
   }
 
   onSubmit(pet: Pet) {
-    pet.id = null;
     pet.owner = this.currentOwner;
     // format output from datepicker to short string yyyy-mm-dd format (rfc3339)
     pet.birthDate = moment(pet.birthDate).format('YYYY-MM-DD');
-    this.petService.addPet(pet).subscribe(
+    this.petService.addPet({...pet, id: null}).subscribe(
       newPet => {
         this.pet = newPet;
         this.addedSuccess = true;
