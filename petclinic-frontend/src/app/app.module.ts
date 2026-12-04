@@ -1,5 +1,5 @@
 import {BrowserModule} from '@angular/platform-browser';
-import {NgModule} from '@angular/core';
+import {NgModule, provideZoneChangeDetection} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {HTTP_INTERCEPTORS, provideHttpClient, withXhr, withInterceptorsFromDi} from '@angular/common/http';
 import {AppComponent} from './app.component';
@@ -33,6 +33,8 @@ import {HttpErrorInterceptor} from './http-error.interceptor';
     AppRoutingModule
   ],
   providers: [
+    // Zoneless is the default since v21; this app still runs change detection on zone.js.
+    provideZoneChangeDetection(),
     HttpErrorHandler,
     // HttpClientModule is deprecated since v18; the interceptor is still a DI class,
     // so the client is told to keep reading HTTP_INTERCEPTORS.
