@@ -94,8 +94,10 @@ Page 3 of 10 rows (`LIMIT 10 OFFSET 20`), unfiltered (`last_name LIKE '%'`, as S
 - [Deep offset pages get slower at 100k] → They are bounded by the `size` ≤ 100. Users navigate by search rather
   than jumping to page 9,000. Move to keyset paging only if it's measured as a problem.
 - [`count(*)` on every page] → It is acceptable at 100k with the prefix index. Revisit if it gets slow.
-- [Case-sensitive sort under the DB collation] → The order follows the Postgres collation. "van Helsing" may sort
-  after "Z" under some collations. This is accepted for now.
+- [The DB collation is C (byte order), which sorted "Śliwiński" after "Wilson"] → `V5` sets
+  `last_name`, `first_name` and `city` to the ICU root collation (`und-x-icu`), so diacritics sort next to
+  their base letter. The indexes are rebuilt with it and still serve the sorts; the `text_pattern_ops`
+  index still serves the prefix filter. The filter stays case-sensitive.
 
 ## Impact
 

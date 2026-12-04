@@ -185,6 +185,20 @@ public class OwnerTest {
     }
 
     @Test
+    void list_sortedAlphabeticallyNotByCharacterCode() throws Exception {
+        saveOwner("Tom", "Wilson", "Warsaw");
+        saveOwner("Łukasz", "Śliwiński", "Łódź");
+        saveOwner("Ann", "Smith", "Lyon");
+
+        assertThat(list("/api/owners?lastName=&size=100").content())
+                .extracting(OwnerDto::getLastName)
+                .containsExactly("Franklin", "Śliwiński", "Smith", "Wilson");
+        assertThat(list("/api/owners?sort=city&size=100").content())
+                .extracting(OwnerDto::getCity)
+                .containsExactly("Łódź", "London", "Lyon", "Warsaw");
+    }
+
+    @Test
     void list_sortedByCityDesc() throws Exception {
         saveOwner("Ann", "Adams", "Amsterdam");
         saveOwner("Bob", "Brown", "Zurich");
