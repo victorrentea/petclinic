@@ -75,6 +75,7 @@
     "typescript-eslint": "^8.74.0"
   },
   "overrides": {
-    "piscina": "^4.9.4"
+    "http-proxy-middleware": "^4.2.2",
+    "terser": "^5.51.3"
   }
 }
