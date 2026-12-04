@@ -3,6 +3,7 @@ package victor.training.petclinic.rest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,10 +15,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import victor.training.petclinic.domain.Owner;
 import victor.training.petclinic.domain.Pet;
+import victor.training.petclinic.domain.Vet;
 import victor.training.petclinic.domain.Visit;
 import victor.training.petclinic.repository.OwnerRepository;
 import victor.training.petclinic.repository.PetRepository;
 import victor.training.petclinic.repository.PetTypeRepository;
+import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.VisitDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
@@ -55,14 +58,22 @@ public class VisitTest {
     @Autowired
     OwnerRepository ownerRepository;
 
+    @Autowired
+    VetRepository vetRepository;
+
+    @Autowired
+    EntityManager entityManager;
+
     int visitId;
     int petId;
+    int ownerId;
     @Autowired
     private PetTypeRepository petTypeRepository;
 
     @BeforeEach
     final void before() {
         Owner owner = ownerRepository.save(TestData.anOwner());
+        ownerId = owner.getId();
         Pet pet = TestData.aPet();
         pet.setOwner(owner);
         pet.setType(petTypeRepository.save(TestData.aPetType("dog")));
@@ -241,6 +252,67 @@ public class VisitTest {
 
         Visit updated = visitRepository.findById(visitId).orElseThrow();
         assertThat(updated.getDescription()).isEqualTo("updated description");
+    }
+
+    @Test
+    // no test transaction: the LAZY vet must still load when the visit is read in a later request
+    @Transactional(Transactional.TxType.NOT_SUPPORTED)
+    void book_withVet() throws Exception {
+        Vet vet = aVet("Helen", "Leary");
+
+        int bookedId = book(new VisitFieldsDto().setDescription("limping").setVetId(vet.getId()));
+
+        VisitDto booked = callGet(bookedId);
+        assertThat(booked.getVetId()).isEqualTo(vet.getId());
+        assertThat(booked.getVetFirstName()).isEqualTo("Helen");
+        assertThat(booked.getVetLastName()).isEqualTo("Leary");
+    }
+
+    @Test
+    void book_withoutVet() throws Exception {
+        int bookedId = book(new VisitFieldsDto().setDescription("limping"));
+
+        VisitDto booked = callGet(bookedId);
+        assertThat(booked.getVetId()).isNull();
+        assertThat(booked.getVetFirstName()).isNull();
+        assertThat(booked.getVetLastName()).isNull();
+    }
+
+    @Test
+    void update_changesVet() throws Exception {
+        Visit visit = visitRepository.findById(visitId).orElseThrow();
+        visit.setVet(aVet("James", "Carter"));
+        Vet other = aVet("Helen", "Leary");
+        VisitFieldsDto update = new VisitFieldsDto()
+                .setDate(visit.getDate())
+                .setDescription(visit.getDescription())
+                .setVetId(other.getId());
+
+        mockMvc.perform(put("/api/visits/" + visitId)
+                .content(mapper.writeValueAsString(update))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isOk());
+        entityManager.flush(); // read vet_id back from the table, not from this test's persistence context
+        entityManager.clear();
+
+        assertThat(callGet(visitId).getVetId()).isEqualTo(other.getId());
+    }
+
+    private Vet aVet(String firstName, String lastName) {
+        Vet vet = new Vet();
+        vet.setFirstName(firstName);
+        vet.setLastName(lastName);
+        vetRepository.save(vet);
+        return vet;
+    }
+
+    private int book(VisitFieldsDto visit) throws Exception {
+        String location = mockMvc.perform(post("/api/owners/{ownerId}/pets/{petId}/visits", ownerId, petId)
+                .content(mapper.writeValueAsString(visit.setDate(LocalDate.now())))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getHeader("Location");
+        return Integer.parseInt(location.substring(location.lastIndexOf('/') + 1));
     }
 
     @Test

@@ -54,8 +54,23 @@ export class PetCard {
     return VisitForm.shown(this.page);
   }
 
+  /** A column heading of the pet's visits table. */
+  visitsColumn(name: string): Locator {
+    return this.root.locator('app-visit-list').getByRole('columnheader', {name, exact: true});
+  }
+
   /** The row of the visit on that date with that description. */
   visit(date: string, description: string): Locator {
     return this.root.locator('app-visit-list tr').filter({hasText: date}).filter({hasText: description});
+  }
+
+  /** The Vet cell of that visit: the vet's full name, or "none". */
+  vetOfVisit(date: string, description: string): Locator {
+    return this.visit(date, description).locator('td.visit-vet');
+  }
+
+  async editVisit(date: string, description: string): Promise<VisitForm> {
+    await this.visit(date, description).getByRole('button', {name: 'Edit Visit'}).click();
+    return VisitForm.shown(this.page, 'Edit Visit');
   }
 }
