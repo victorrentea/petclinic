@@ -11,7 +11,8 @@ cheapest first, each catching what the one before cannot:
 
 **How a PR merges itself.** CI's last job, `auto-merge`, runs after `build` passes on a push to a
 `dependabot/*` branch, or to a `claude/*` branch whose open PR is titled `[security-autofix] …`. It
-squash-merges the PR only if its head is still the commit CI tested. It merges **as Victor**, with
+squash-merges the PR only if its head is still the commit CI tested, with `--admin`: the `main`
+ruleset lets only admins update `main`, and `gh` uses that bypass only when asked. It merges **as Victor**, with
 `AUTOMERGE_TOKEN`: a fine-grained token limited to this repo (contents, pull requests: read/write),
 stored both as an Actions secret and as a Dependabot secret, since Dependabot runs see only the
 latter. Two reasons it isn't `GITHUB_TOKEN`: the `main` ruleset lets no bot update `main` (GitHub
