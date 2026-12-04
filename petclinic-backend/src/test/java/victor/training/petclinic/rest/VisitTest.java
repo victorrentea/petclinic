@@ -23,6 +23,7 @@ import victor.training.petclinic.rest.dto.VisitDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -57,12 +58,14 @@ public class VisitTest {
 
     int visitId;
     int petId;
+    int ownerId;
     @Autowired
     private PetTypeRepository petTypeRepository;
 
     @BeforeEach
     final void before() {
         Owner owner = ownerRepository.save(TestData.anOwner());
+        ownerId = owner.getId();
         Pet pet = TestData.aPet();
         pet.setOwner(owner);
         pet.setType(petTypeRepository.save(TestData.aPetType("dog")));
@@ -241,6 +244,65 @@ public class VisitTest {
 
         Visit updated = visitRepository.findById(visitId).orElseThrow();
         assertThat(updated.getDescription()).isEqualTo("updated description");
+    }
+
+    @Test
+    void addToOwnersPet_onThePetsBirthDate_ok() throws Exception {
+        postVisitToOwnersPet(PetTest.BIRTH_DATE).andExpect(status().isCreated());
+    }
+
+    @Test
+    void addToOwnersPet_beforeThePetWasBorn_rejected() throws Exception {
+        postVisitToOwnersPet(PetTest.BIRTH_DATE.minusDays(1)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void addToOwnersPet_inTheYearNine_rejected() throws Exception {
+        postVisitToOwnersPet(LocalDate.of(9, 7, 20)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void addToOwnersPet_exactlyOneYearAhead_ok() throws Exception {
+        postVisitToOwnersPet(LocalDate.now().plusYears(1)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void addToOwnersPet_moreThanOneYearAhead_rejected() throws Exception {
+        postVisitToOwnersPet(LocalDate.now().plusYears(1).plusDays(1)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void create_beforeThePetWasBorn_rejected() throws Exception {
+        VisitDto newVisit = new VisitDto()
+                .setPetId(petId)
+                .setDate(PetTest.BIRTH_DATE.minusDays(1))
+                .setDescription("annual checkup");
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void update_moreThanOneYearAhead_rejected() throws Exception {
+        VisitFieldsDto update = new VisitFieldsDto()
+                .setDate(LocalDate.now().plusYears(2))
+                .setDescription("rabies shot");
+
+        mockMvc.perform(put("/api/visits/" + visitId)
+                .content(mapper.writeValueAsString(update))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+
+        assertThat(visitRepository.findById(visitId).orElseThrow().getDate()).isEqualTo(LocalDate.now());
+    }
+
+    private ResultActions postVisitToOwnersPet(LocalDate date) throws Exception {
+        VisitFieldsDto visit = new VisitFieldsDto().setDate(date).setDescription("ate the Christmas tinsel");
+        return mockMvc.perform(post("/api/owners/{ownerId}/pets/{petId}/visits", ownerId, petId)
+                .content(mapper.writeValueAsString(visit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE));
     }
 
     @Test
