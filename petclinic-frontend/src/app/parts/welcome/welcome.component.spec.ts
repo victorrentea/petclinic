@@ -1,9 +1,10 @@
 /* tslint:disable:no-unused-variable */
 
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 import {WelcomeComponent} from './welcome.component';
+import { provideHttpClient } from '@angular/common/http';
 
 describe('WelcomeComponent', () => {
   let component: WelcomeComponent;
@@ -12,7 +13,7 @@ describe('WelcomeComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [WelcomeComponent],
-      imports: [HttpClientTestingModule]
+      providers: [provideHttpClient(), provideHttpClientTesting()]
     })
       .compileComponents();
   }));

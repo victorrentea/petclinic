@@ -1,6 +1,6 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { HttpResponse } from '@angular/common/http';
+import { HttpResponse, provideHttpClient } from '@angular/common/http';
 
 import { HttpErrorHandler } from '../error.service';
 import { VisitService } from './visit.service';
@@ -19,8 +19,7 @@ describe('VisitService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
-      providers: [VisitService, HttpErrorHandler]
+      providers: [VisitService, HttpErrorHandler, provideHttpClient(), provideHttpClientTesting()]
     });
     httpTestingController = TestBed.inject(HttpTestingController);
     visitService = TestBed.inject(VisitService);

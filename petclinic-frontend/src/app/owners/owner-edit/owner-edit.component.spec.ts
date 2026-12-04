@@ -1,7 +1,6 @@
 /* tslint:disable:no-unused-variable */
 
 import {
-  async,
   ComponentFixture,
   TestBed,
   waitForAsync,
@@ -70,7 +69,7 @@ describe('OwnerEditComponent', () => {
   });
 
 
-  it('update owner', async(() => {
+  it('update owner', waitForAsync(() => {
     let buttons = fixture.debugElement.queryAll(By.css('button'));
     let updateOwnerButton = buttons[1].nativeElement;
     spyOn(component, 'onSubmit');
