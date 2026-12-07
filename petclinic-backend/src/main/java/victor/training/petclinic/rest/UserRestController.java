@@ -1,17 +1,19 @@
 package victor.training.petclinic.rest;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
 import org.springframework.http.ResponseEntity;
 import victor.training.petclinic.mapper.UserMapper;
 import victor.training.petclinic.domain.Role;
 import victor.training.petclinic.domain.User;
 import victor.training.petclinic.repository.UserRepository;
 import victor.training.petclinic.rest.dto.UserDto;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.util.UriComponentsBuilder;
-
-import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/users")
