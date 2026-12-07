@@ -116,7 +116,7 @@ jobs:
           echo "DB.sql ↔ DB.puml consistency: OK"
 
       - name: Set up Java 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
