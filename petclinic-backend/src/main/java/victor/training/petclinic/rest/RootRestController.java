@@ -11,8 +11,11 @@ import java.io.IOException;
 @RequestMapping("/")
 public class RootRestController {
 
-    @Value("#{servletContext.contextPath}")
-    private String servletContextPath;
+    private final String servletContextPath;
+
+    public RootRestController(@Value("#{servletContext.contextPath}") String servletContextPath) {
+        this.servletContextPath = servletContextPath;
+    }
 
     @RequestMapping("/")
     public void redirectToSwagger(HttpServletResponse response) throws IOException {
