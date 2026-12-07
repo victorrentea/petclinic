@@ -43,14 +43,12 @@ public class VisitRestController {
                     array = @ArraySchema(schema = @Schema(implementation = VisitDto.class)),
                     examples = @ExampleObject(name = "sample", value = ApiExamples.VISITS)))
     public List<VisitDto> listVisits() {
-        List<Visit> visits = visitRepository.findAllWithPetAndOwner();
-        return visitMapper.toVisitsDto(visits);
+        return visitMapper.toVisitsDto(visitRepository.findAllWithPetAndOwner());
     }
 
     @GetMapping("{visitId}")
     public VisitDto getVisit(@PathVariable int visitId) {
-        Visit visit = visitRepository.findById(visitId).orElseThrow();
-        return visitMapper.toVisitDto(visit);
+        return visitMapper.toVisitDto(visitRepository.findById(visitId).orElseThrow());
     }
 
     @PostMapping

@@ -40,8 +40,7 @@ public class PetRestController {
                     array = @ArraySchema(schema = @Schema(implementation = PetDto.class)),
                     examples = @ExampleObject(name = "sample", value = ApiExamples.PETS)))
     public List<PetDto> listPets() {
-        List<Pet> allPets = petRepository.findAll();
-        return petMapper.toPetsDto(allPets);
+        return petMapper.toPetsDto(petRepository.findAll());
     }
 
     @PutMapping("/{petId}")

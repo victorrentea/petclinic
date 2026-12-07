@@ -41,8 +41,7 @@ public class SpecialtyRestController {
                     array = @ArraySchema(schema = @Schema(implementation = SpecialtyDto.class)),
                     examples = @ExampleObject(name = "sample", value = ApiExamples.SPECIALTIES)))
     public List<SpecialtyDto> listSpecialties() {
-        List<Specialty> allSpecialties = specialtyRepository.findAll();
-        return specialtyMapper.toSpecialtyDtos(allSpecialties);
+        return specialtyMapper.toSpecialtyDtos(specialtyRepository.findAll());
     }
 
     @GetMapping("/specialties/{specialtyId}")

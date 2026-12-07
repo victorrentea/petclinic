@@ -51,14 +51,12 @@ public class VetRestController {
                     array = @ArraySchema(schema = @Schema(implementation = VetDto.class)),
                     examples = @ExampleObject(name = "sample", value = ApiExamples.VETS)))
     public List<VetDto> listVets() {
-        List<Vet> allVets = vetRepository.findAll();
-        return vetMapper.toVetDtos(allVets);
+        return vetMapper.toVetDtos(vetRepository.findAll());
     }
 
     @GetMapping("{vetId}")
     public VetDto getVet(@PathVariable int vetId) {
-        Vet vet = vetRepository.findById(vetId).orElseThrow();
-        return vetMapper.toVetDto(vet);
+        return vetMapper.toVetDto(vetRepository.findById(vetId).orElseThrow());
     }
 
     @PostMapping
@@ -86,8 +84,8 @@ public class VetRestController {
         if (currentVet.getNrOfSpecialties() > 0) {
             Set<String> names = currentVet.getSpecialties().stream().map(Specialty::getName)
                     .collect(Collectors.toSet());
-            List<Specialty> vetSpecialities = specialtyRepository.findSpecialtiesByNameIn(names);
-            currentVet.setSpecialties(vetSpecialities);
+            List<Specialty> specialties = specialtyRepository.findSpecialtiesByNameIn(names);
+            currentVet.setSpecialties(specialties);
         }
         vetRepository.save(currentVet);
     }

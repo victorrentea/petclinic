@@ -18,7 +18,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -40,8 +39,7 @@ public class PetTypeRestController {
                     array = @ArraySchema(schema = @Schema(implementation = PetTypeDto.class)),
                     examples = @ExampleObject(name = "sample", value = ApiExamples.PET_TYPES)))
     public List<PetTypeDto> listPetTypes() {
-        List<PetType> petTypes = new ArrayList<>(petTypeRepository.findAll());
-        return petTypeMapper.toPetTypeDtos(petTypes);
+        return petTypeMapper.toPetTypeDtos(petTypeRepository.findAll());
     }
 
     @GetMapping("/{petTypeId}")
@@ -52,10 +50,10 @@ public class PetTypeRestController {
     @PreAuthorize("hasRole(@roles.VET_ADMIN)")
     @PostMapping(consumes = "application/json")
     public ResponseEntity<Void> addPetType(@RequestBody @Validated PetTypeFieldsDto petTypeFieldsDto) {
-        PetType type = petTypeMapper.toPetType(petTypeFieldsDto);
-        petTypeRepository.save(type);
+        PetType petType = petTypeMapper.toPetType(petTypeFieldsDto);
+        petTypeRepository.save(petType);
         URI createdUri = UriComponentsBuilder.fromPath("/api/pettypes/{id}")
-                .buildAndExpand(type.getId()).toUri();
+                .buildAndExpand(petType.getId()).toUri();
         return ResponseEntity.created(createdUri).build();
     }
 

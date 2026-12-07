@@ -31,7 +31,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.util.UriComponents;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import io.opentelemetry.instrumentation.annotations.WithSpan;
@@ -87,8 +86,7 @@ public class OwnerRestController {
                     examples = @ExampleObject(name = "sample", value = ApiExamples.OWNERS)))
     @GetMapping(produces = "application/json")
     public List<OwnerDto> listOwners(@RequestParam(name = "lastName", defaultValue = "") String lastName) {
-        List<Owner> owners = ownerRepository.findByLastNameStartingWith(lastName);
-        return ownerMapper.toOwnerDtoCollection(owners);
+        return ownerMapper.toOwnerDtoCollection(ownerRepository.findByLastNameStartingWith(lastName));
     }
 
     @Operation(operationId = "countOwners", summary = "Count owners")
@@ -101,8 +99,7 @@ public class OwnerRestController {
     @Operation(operationId = "getOwner", summary = "Get an owner by ID")
     @GetMapping("/{ownerId}")
     public OwnerDto getOwner(@PathVariable int ownerId) {
-        Owner owner = ownerRepository.findById(ownerId).orElseThrow();
-        return ownerMapper.toOwnerDto(owner);
+        return ownerMapper.toOwnerDto(ownerRepository.findById(ownerId).orElseThrow());
     }
 
     @Operation(operationId = "addOwner", summary = "Create an owner")
@@ -145,9 +142,9 @@ public class OwnerRestController {
         pet.setOwner(owner);
         pet.setType(petTypeRepository.findById(pet.getType().getId()).orElseThrow());
         petRepository.save(pet);
-        UriComponents createdUri = UriComponentsBuilder.newInstance().path("/api/pets/{id}")
-                .buildAndExpand(pet.getId());
-        return ResponseEntity.created(createdUri.toUri()).build();
+        URI createdUri = UriComponentsBuilder.fromPath("/api/pets/{id}")
+                .buildAndExpand(pet.getId()).toUri();
+        return ResponseEntity.created(createdUri).build();
     }
 
     @Operation(operationId = "updateOwnersPet", summary = "Update an owner's pet")

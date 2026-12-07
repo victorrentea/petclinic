@@ -29,7 +29,6 @@ public class UserRestController {
     @Transactional
     public ResponseEntity<UserDto> addUser(@RequestBody @Validated UserDto userDto) {
         User user = userMapper.toUser(userDto);
-
         if (user.getRoles() == null || user.getRoles().isEmpty()) {
             throw new IllegalArgumentException("User must have at least a role set!");
         }
