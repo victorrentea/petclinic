@@ -76,6 +76,8 @@ public class PetClinicMcp {
         v.setDate(visitDate);
         v.setTime(visitTime);
         v.setDescription(description);
+        v.setPet(pet);
+        v.requireDateInRange();
         pet.addVisit(v); // maintain both sides of the Pet<->Visit association
         Visit saved = visitRepository.save(v);
         return "Created visit id=" + saved.getId() + " for pet '" + pet.getName() + "' on " + visitDate

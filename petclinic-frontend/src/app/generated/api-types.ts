@@ -311,7 +311,7 @@ export interface components {
     VisitDto: {
       /**
        * Format: date
-       * @description The date of the visit.
+       * @description The date of the visit: from the pet's birth date to 1 year from today.
        * @example "2013-01-01T00:00:00.000Z"
        */
       date?: string;
@@ -347,7 +347,7 @@ export interface components {
     VisitFieldsDto: {
       /**
        * Format: date
-       * @description The date of the visit.
+       * @description The date of the visit: from the pet's birth date to 1 year from today.
        * @example "2013-01-01T00:00:00.000Z"
        */
       date?: string;

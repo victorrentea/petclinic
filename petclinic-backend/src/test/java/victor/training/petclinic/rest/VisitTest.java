@@ -57,12 +57,14 @@ public class VisitTest {
 
     int visitId;
     int petId;
+    int ownerId;
     @Autowired
     private PetTypeRepository petTypeRepository;
 
     @BeforeEach
     final void before() {
         Owner owner = ownerRepository.save(TestData.anOwner());
+        ownerId = owner.getId();
         Pet pet = TestData.aPet();
         pet.setOwner(owner);
         pet.setType(petTypeRepository.save(TestData.aPetType("dog")));
@@ -261,5 +263,57 @@ public class VisitTest {
             assertThat(visit.getPet().getId()).isEqualTo(petId);
             assertThat(visit.getDate()).isNotNull();
         });
+    }
+
+    // Bug #40: a visit is dated between the pet's birth and one year from today.
+
+    @Test
+    void create_acceptsTheDateRangeBoundaries() throws Exception {
+        assertThat(postVisit(PetTest.BIRTH_DATE)).isEqualTo(201);
+        assertThat(postVisit(LocalDate.now().plusYears(1))).isEqualTo(201);
+    }
+
+    @Test
+    void create_refusesADateBeforeThePetWasBorn() throws Exception {
+        assertThat(postVisit(PetTest.BIRTH_DATE.minusDays(1))).isEqualTo(400);
+    }
+
+    @Test
+    void create_refusesADateMoreThanAYearAhead() throws Exception {
+        assertThat(postVisit(LocalDate.now().plusYears(1).plusDays(1))).isEqualTo(400);
+    }
+
+    @Test
+    void addToOwnersPet_refusesADateBeforeThePetWasBorn() throws Exception {
+        VisitFieldsDto visit = new VisitFieldsDto()
+                .setDate(LocalDate.of(9, 7, 20))
+                .setDescription("ate the Christmas tinsel");
+
+        mockMvc.perform(post("/api/owners/" + ownerId + "/pets/" + petId + "/visits")
+                .content(mapper.writeValueAsString(visit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+
+        assertThat(visitRepository.findByPetId(petId)).hasSize(1);
+    }
+
+    @Test
+    void update_refusesADateOutsideTheRange() throws Exception {
+        VisitFieldsDto update = new VisitFieldsDto()
+                .setDate(PetTest.BIRTH_DATE.minusDays(1))
+                .setDescription("rabies shot");
+
+        mockMvc.perform(put("/api/visits/" + visitId)
+                .content(mapper.writeValueAsString(update))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+    }
+
+    private int postVisit(LocalDate date) throws Exception {
+        VisitDto visit = new VisitDto().setPetId(petId).setDate(date).setDescription("checkup");
+        return mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(visit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andReturn().getResponse().getStatus();
     }
 }

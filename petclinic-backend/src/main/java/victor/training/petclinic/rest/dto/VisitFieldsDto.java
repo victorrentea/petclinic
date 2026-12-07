@@ -11,7 +11,8 @@ public class VisitFieldsDto {
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     @Valid
-    @Schema(example = "2013-01-01", description = "The date of the visit.")
+    @Schema(example = "2013-01-01",
+            description = "The date of the visit: from the pet's birth date to 1 year from today.")
     private @Nullable LocalDate date;
 
     @NotNull

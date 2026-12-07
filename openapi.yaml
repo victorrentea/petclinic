@@ -1898,7 +1898,8 @@ components:
         date:
           type: string
           format: date
-          description: The date of the visit.
+          description: "The date of the visit: from the pet's birth date to 1 year\
+            \ from today."
           example: 2013-01-01
         description:
           type: string
@@ -1946,7 +1947,8 @@ components:
         date:
           type: string
           format: date
-          description: The date of the visit.
+          description: "The date of the visit: from the pet's birth date to 1 year\
+            \ from today."
           example: 2013-01-01
         description:
           type: string
