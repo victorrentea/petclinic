@@ -152,6 +152,7 @@ REST Contract:
 - Specialties: `/api/specialties`
 - Users: `/api/users`
 
+
 ## Domain Model
 Core entities and relationships:
 - **Owner** 1→N **Pet** N→1 **PetType**
