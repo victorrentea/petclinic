@@ -241,6 +241,14 @@ public class OwnerTest {
     }
 
     @Test
+    void addVisit_invalid() throws Exception {
+        mockMvc.perform(post("/api/owners/" + ownerId + "/pets/" + petId + "/visits")
+                .content("{\"description\":\"\"}")
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void getOwnerPet_ok() throws Exception {
         mockMvc.perform(get("/api/owners/" + ownerId + "/pets/" + petId))
                 .andExpect(status().isOk())

@@ -69,7 +69,7 @@ public class VetRestController {
     }
 
     @PutMapping("{vetId}")
-    public void updateVet(@PathVariable int vetId, @RequestBody VetDto vetDto) {
+    public void updateVet(@PathVariable int vetId, @RequestBody @Validated VetDto vetDto) {
         Vet currentVet = vetRepository.findById(vetId).orElseThrow();
         currentVet.setFirstName(vetDto.getFirstName());
         currentVet.setLastName(vetDto.getLastName());
