@@ -141,6 +141,9 @@ Core entities and relationships:
 - **Vet** N→N **Specialty** (via `vet_specialties` join table)
 - **User** 1→N **Role**
 
+**Expected volume:** ~100,000 owners by end of 2027 (business estimate, Dec 2026). Any list of
+owners pages and sorts in the database; never load them all into memory or the browser.
+
 ## Core Values
 - Write non-trivial code using TDD
 - Keep comments concise, prefer explanatory variable/method names
