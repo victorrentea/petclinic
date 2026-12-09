@@ -6,13 +6,13 @@ Facts these answers rely on (checked on 2026-12-08):
 - **Volume:** ~100,000 owners expected by end of 2027 (see AGENTS.md).
 - **Today:** `GET /api/owners?lastName=` returns every match as a `List<OwnerDto>`, and the SPA renders a plain `<table>`.
 - **Data is messy:** 7 × "Kevin McCallister" (6 identical rows), mixed address formats, and phones typed 4 ways (`(0044)…`, `+44…`, `0034…`, local).
-- **Already in the schema:** `first_name`, `last_name` and `city` use the ICU collation `und-x-icu`, so they sort case- and accent-aware. The indexes `(last_name, first_name, id)` and `(city, id)` exist.
+- **Not yet in the schema** (corrected): the ICU collation `und-x-icu` on `first_name`, `last_name` and `city`, and the indexes `(last_name, first_name, id)` and `(city, id)`, existed only in a dev database, never in a migration. `V4__owners_sort_indexes.sql` now adds them.
 - **Angular Material 16** is installed, but no `mat-table`/`mat-paginator`/`mat-sort` is used anywhere yet. The design system holds only `<app-combo>`.
 
 ## Decided (with Victor)
 
 1. **Who pages and sorts? The server.** At 100k owners the browser must never receive them all.
-2. **Name column:** still displayed as `Kevin McCallister`, but it sorts by `last_name, first_name, id`. The alternatives to try live at the demo (sort by first name, display "McCallister, Kevin", or split the column in two) are in the issue comment: https://github.com/victorrentea/petclinic/issues/25#issuecomment-7511696241
+2. **Name column:** displayed as `McCallister, Kevin` and sorted by `last_name, first_name, id`, so what the eye reads is what the order follows. The other options (sort by first name, keep `Kevin McCallister`, split the column in two) are in the issue comment: https://github.com/victorrentea/petclinic/issues/25#issuecomment-7511696241
 3. **Pets:** not sortable. Sorting a list of names doesn't mean anything.
 4. **Address:** not sortable. It's free text with the house number sometimes first and sometimes last, so a sort would be garbage.
 5. **Telephone:** not sortable. A text sort would group numbers by how they were typed, not by number. Normalizing to E.164 is out of scope, and no issue gets opened for it.
@@ -20,7 +20,7 @@ Facts these answers rely on (checked on 2026-12-08):
 
 So the only sortable columns are **Name** and **City**. Every sort ends with `, id` so ties never repeat or skip a row across pages.
 
-## Open: my recommended answers (correct me)
+## Decided: the recommendations, adopted as written (with the corrections noted)
 
 ### 7. Change `GET /api/owners` in place, or add a new endpoint?
 **Change it in place** to return a page. Its only real client is our SPA; the MCP server reads owners by id and never lists them. The tests that call it (`OwnerTest`, `AddVisitApiTest`, `OwnerSearchThroughLatencyProxyTest`, `BasicAuthenticationConfigTest`, `owners.feature`) get updated. A second endpoint would leave an unbounded "give me all 100k" call alive, which is exactly what we're removing. `openapi.yaml` changes, so the tech-leads CODEOWNERS review applies.
@@ -41,10 +41,10 @@ So the only sortable columns are **Name** and **City**. Every sort ends with `, 
 **Offset (`LIMIT/OFFSET`).** The grid jumps to arbitrary pages, which keyset paging can't do. At 100k rows, the deepest page (offset ~99,995 walking the `(last_name, first_name, id)` index) should cost tens of milliseconds. Measure it once against 100k generated rows (`EXPLAIN ANALYZE`) before the PR, rather than guessing. The `COUNT(*)` behind `totalElements` (filtered by the `last_name` prefix index) is in the same range.
 
 ### 13. How do the pets of a page get loaded?
-**Don't `JOIN FETCH` pets in the paged query.** Hibernate would then paginate **in memory** (warning `HHH90003004`), loading all 100k owners to return 10. Load the owner page first, then fetch the pets of those ≤ 20 owners in one more query: `@BatchSize(size = 20)` on `Owner.pets`, or a second `WHERE owner_id IN (...)` query. Result: 3 queries per page (owners, count, pets), independent of the page size. Today it's 1 + N lazy loads.
+**Don't `JOIN FETCH` pets in the paged query.** Hibernate would then paginate **in memory** (warning `HHH90003004`), loading all 100k owners to return 10. Load the owner page first, then fetch the pets of those ≤ 20 owners in one more query: `@BatchSize(size = 20)` on `Owner.pets`, or a second `WHERE owner_id IN (...)` query. Result: 4 queries per page (owners, count, pets, and their visits, which `PetDto` includes: `@BatchSize` on `Pet.visits` too), independent of the page size. Today it's 1 + N lazy loads.
 
 ### 14. Search box and paging: how do they interact?
-**A new search, a sort change and a page-size change all reset to page 1.** Only the paginator arrows keep the current sort and filter. The `lastName` filter applies **server-side** together with page and sort, so the total is the number of matches, not of all owners. Keep the existing "only the latest request may answer" guard (`this.load?.unsubscribe()`).
+**A new search, a sort change and a page-size change all reset to page 1.** Only the paginator arrows keep the current sort and filter. The `lastName` filter applies **server-side** together with page and sort, so the total is the number of matches, not of all owners. Only the latest request may answer: the URL drives the load through `switchMap`.
 
 ### 15. Does the grid state survive leaving the page?
 **Yes: put it in the URL query string,** e.g. `/owners?lastName=Pot&sort=city&direction=desc&page=2&size=20`. Then opening an owner and pressing Back lands on the same page, and a URL pasted to a colleague shows the same grid. Don't use localStorage: it is invisible and leaks between tabs.
@@ -54,7 +54,7 @@ So the only sortable columns are **Name** and **City**. Every sort ends with `, 
 
 ### 17. Tests: which layers prove it?
 - **Backend API tests (TDD), `OwnerTest`:** page size and total, sort by name with the `id` tiebreaker across the 7 Kevins on 2 pages (no repeat, no gap), sort by city both directions, filter combined with paging, 400 for `sort=address` and `size=7`, an empty page past the end.
-- **Query count:** a test asserting 3 SQL statements per page whatever the page size. It guards the decision in answer 13.
+- **Query count:** a test asserting 4 SQL statements per page whatever the page size. It guards the decision in answer 13.
 - **Karma, `owner-list.component.spec`:** changing sort or page size resets to page 1, and the URL query params are written and read back.
 - **Playwright (`petclinic-test`):** one happy path. Open owners, sort by City ▼, switch to 5 rows, go to page 2, open an owner, press Back, and land on the same page.
 

@@ -30,3 +30,12 @@ schema: spec-driven
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+
+rules:
+  proposal:
+    - Written for the product owner, explained as to a 13-year-old - what the user sees and why, in plain words
+    - No technical terms - no JSON, endpoints, HTTP codes, SQL, class/file names, frameworks, migrations
+    - "Sections - why; what changes for the person using the screen; what stays the same; not part of this change; still open (to decide at the demo)"
+    - Impact is one or two plain sentences; the technical impact goes in design.md
+  design:
+    - Holds everything technical the proposal leaves out - API contract, code/files touched, schema, tests to update, which reviews (CODEOWNERS) apply
