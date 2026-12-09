@@ -69,7 +69,10 @@ class McpServer:
         path = os.path.dirname(npx) + os.pathsep + os.environ.get("PATH", "")
         command = [npx, "-y", f"@bytebase/dbhub@{DBHUB_VERSION}",
             "--transport", "stdio", "--dsn", DSN]
-        self.process = subprocess.Popen(command, text=True, env=dict(os.environ, PATH=path),
+        # TZ=UTC: node-postgres reads a DATE as local midnight, so in UTC+2 the DATE 2024-03-04
+        # came out as 2024-03-03T22:00Z and the agent reported the day before.
+        env = dict(os.environ, PATH=path, TZ="UTC")
+        self.process = subprocess.Popen(command, text=True, env=env,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.lines = queue.Queue()
         self.stderr = []
@@ -158,9 +161,24 @@ def render(text, as_json):
         value = json.loads(text)
     except json.JSONDecodeError:
         return text  # a plain-text error, not an answer
+    value = plain_dates(value)
     if as_json:
         return json.dumps(value, indent=2, ensure_ascii=False)
     return "\n".join(toon(value))
+
+
+def plain_dates(value):
+    """A DATE column arrives as midnight UTC (2024-03-04T00:00:00.000Z): print it as 2024-03-04."""
+    if isinstance(value, dict):
+        return {k: plain_dates(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [plain_dates(v) for v in value]
+    if isinstance(value, str) and MIDNIGHT_UTC.fullmatch(value):
+        return value[:10]
+    return value
+
+
+MIDNIGHT_UTC = re.compile(r"\d{4}-\d{2}-\d{2}T00:00:00(\.0+)?Z")
 
 
 # ---- TOON (Token-Oriented Object Notation, toonformat.dev): JSON's data model. A uniform

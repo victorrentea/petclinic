@@ -51,6 +51,20 @@ def parse(log: Path):
     cmds = "\n".join(bash)
     no_route = "seed file only" if read_seed else "none"
     route = next((name for name, rx in ROUTES if re.search(rx, cmds)), no_route)
+    # context per model call: the first call is the baseline (system prompt, tools, the
+    # prompt); what the task added is the last call's context plus its output, minus that
+    calls = {}
+    for e in events:
+        m = e.get("message", {}) if e.get("type") == "assistant" else {}
+        if m.get("id") and m.get("usage"):
+            calls[m["id"]] = m["usage"]  # one event per content block, same usage: keep one
+    ctx = [
+        c.get("input_tokens", 0)
+        + c.get("cache_creation_input_tokens", 0)
+        + c.get("cache_read_input_tokens", 0)
+        for c in calls.values()
+    ]
+    last = list(calls.values())[-1] if calls else {}
     u = result.get("usage", {})
     in_tok = (
         u.get("input_tokens", 0)
@@ -66,6 +80,8 @@ def parse(log: Path):
         "cost": result.get("total_cost_usd", 0.0),
         "out_tok": u.get("output_tokens", 0),
         "in_tok": in_tok,
+        "ctx_base": ctx[0] if ctx else 0,
+        "ctx_added": ctx[-1] + last.get("output_tokens", 0) - ctx[0] if ctx else 0,
         "skill_tool": skill_tool,
         "used_cli": "db-cli.py" in cmds,
         "route": route,

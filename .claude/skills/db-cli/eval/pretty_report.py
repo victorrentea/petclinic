@@ -25,9 +25,18 @@ COL = {"with": "var(--with)", "without": "var(--without)"}
 LABEL = {"with": "with the skill", "without": "without the skill"}
 METRICS = [  # key, axis label, number format
     ("secs", "wall time (s)", "{:.0f}"),
-    ("cost", "cost ($)", "{:.3f}"),
+    ("cost", "cost (¢)", "{:.1f}"),
     ("in_tok", "context tokens (k)", "{:.0f}"),
 ]
+# runs parsed after 9 Dec 2026 also know how much context the task itself added
+ADDED = ("ctx_added", "context added by the task (k)", "{:.1f}")
+LEGEND = (
+    "<div class=legend-top><span class=lw>with the skill</span>"
+    "<span class=lwo>without the skill</span></div>"
+)
+# μ and σ on the curves carry their unit
+VS_TITLE = "median per run: with the skill vs without"
+UNIT = {"secs": "{}s", "cost": "{}¢", "in_tok": "{}k", "ctx_added": "{}k"}
 
 
 def init_event(log: Path):
@@ -69,7 +78,10 @@ def max_secs(logs):  # mtime marks a run's end; add the first run's length to ge
 
 
 def val(r, key):
-    return r[key] / 1000 if key == "in_tok" else r[key]
+    """In display units: context tokens in thousands, cost in cents."""
+    if key in ("in_tok", "ctx_added"):
+        return r[key] / 1000
+    return r[key] * 100 if key == "cost" else r[key]
 
 
 def robust_fit(xs):
@@ -84,11 +96,11 @@ def pdf(x, mu, s):
     return math.exp(-0.5 * ((x - mu) / s) ** 2) / (s * math.sqrt(2 * math.pi))
 
 
-def gauss_panel(cell, key, fmt, w=300, h=150):
+def gauss_panel(cell, key, fmt, unit="{}", w=300, h=150):
     def bell(x, mu, s):
         return pdf(x, mu, s) / pdf(mu, mu, s)
 
-    pad_l, pad_r, pad_t, pad_b = 10, 10, 14, 30
+    pad_l, pad_r, pad_t, pad_b = 10, 10, 26, 40
     fits = {arm: robust_fit([val(r, key) for r in cell[arm]]) for arm in ARMS}
     lo = min(min(mu - 3.2 * s for mu, s in fits.values()), 0)
     hi = max(mu + 3.2 * s for mu, s in fits.values())
@@ -100,11 +112,36 @@ def gauss_panel(cell, key, fmt, w=300, h=150):
     def sy(y):
         return h - pad_b - y / ymax * (h - pad_b - pad_t)
 
-    out = [f'<svg viewBox="0 0 {w} {h}" class=chart role=img>']
+    out = [
+        f'<svg viewBox="0 0 {w} {h}" class=chart role=img>',
+        '<defs><marker id=tk viewBox="0 0 2 8" refX=1 refY=4 markerWidth=2 markerHeight=8 '
+        'orient=auto markerUnits=userSpaceOnUse><rect width=2 height=8 fill=context-stroke />'
+        '</marker></defs>',
+    ]
     base = h - pad_b
     out.append(f"<line x1={pad_l} x2={w - pad_r} y1={base} y2={base} class=axis />")
+    # runs past the right edge (outliers): named with their unit, repeats counted
+    far = {}
+    for arm in ARMS:
+        vals = sorted(val(r, key) for r in cell[arm] if val(r, key) > hi)
+        names = [unit.format(fmt.format(v)) for v in vals]
+        far[arm] = ", ".join(
+            n + (f" ×{names.count(n)}" if names.count(n) > 1 else "")
+            for n in dict.fromkeys(names)
+        )
+    far_txt = "".join(f'<tspan fill="{COL[a]}">{v} </tspan>' for a, v in far.items() if v)
+    if far_txt:
+        mut = '<tspan fill="var(--mut)">'
+        far_txt = f"{mut}outliers: </tspan>{far_txt}{mut}▶</tspan>"
+    far_w = (len("outliers: ") + sum(len(v) + 1 for v in far.values() if v) + 2) * 6.2
     for t in nice_ticks(lo, hi):
-        out.append(f"<text x={sx(t):.1f} y={base + 14} class=tick>{fmt.format(t)}</text>")
+        if far_txt and sx(t) + 14 > w - pad_r - far_w:
+            continue  # the off-chart label takes this spot
+        out.append(f"<text x={sx(t):.1f} y={base + 32} class=tick>{fmt.format(t)}</text>")
+    if far_txt:
+        out.append(f"<text x={w - pad_r} y={base + 32} class=out>{far_txt}</text>")
+    # labels lean away from each other: left curve's to the left, right curve's to the right
+    left = min(ARMS, key=lambda a: fits[a][0])
     for arm in ARMS:
         mu, s = fits[arm]
         xs = [lo + (hi - lo) * k / 120 for k in range(121)]
@@ -118,22 +155,35 @@ def gauss_panel(cell, key, fmt, w=300, h=150):
             f"<line x1={sx(mu):.1f} x2={sx(mu):.1f} y1={base} y2={sy(1):.1f} "
             f'stroke="{COL[arm]}" stroke-dasharray="3 3" />'
         )
-        y0 = base - (6 if arm == "with" else 12)
-        far = []
+        out_dir = -1 if arm == left else 1
+        anchor = "end" if arm == left else "start"
+        out.append(
+            f'<text x={sx(mu) + out_dir * 2:.1f} y={sy(1) - 5:.1f} class=mu '
+            f'fill="{COL[arm]}" text-anchor={anchor}>μ = {unit.format(fmt.format(mu))}</text>'
+        )
+        # σ as a bracket from μ to μ±σ, at the curve's height there (e^-½ of the peak)
+        ys = sy(math.exp(-0.5))
+        x1, x2 = sx(mu), sx(mu + out_dir * s)
+        out.append(
+            f'<line x1={x1:.1f} x2={x2:.1f} y1={ys:.1f} y2={ys:.1f} stroke="{COL[arm]}" '
+            f'stroke-width=1.5 marker-start="url(#tk)" marker-end="url(#tk)" />'
+        )
+        label = f"σ = {unit.format(fmt.format(s))}"
+        if abs(x2 - x1) >= 5 * len(label):  # fits: under the bracket, inside the curve
+            at = f'x={(x1 + x2) / 2:.1f} y={ys + 11:.1f} text-anchor=middle'
+        else:  # a narrow curve: beside the bracket, on its outer side
+            x = sx(mu + out_dir * 2.4 * s) + out_dir * 3
+            at = f"x={x:.1f} y={ys + 3.5:.1f} text-anchor={anchor}"
+        out.append(f'<text {at} class=sig fill="{COL[arm]}">{label}</text>')
+        y0 = base + (6 if arm == "with" else 14)  # the runs hang under the axis
         for r in cell[arm]:
             x = val(r, key)
             if x > hi:
-                far.append(fmt.format(x))
                 continue
             title = f"{LABEL[arm]} #{r['i']}: {fmt.format(x)}"
             out.append(
                 f"<line x1={sx(x):.1f} x2={sx(x):.1f} y1={y0 - 4} y2={y0 + 4} "
                 f'stroke="{COL[arm]}" stroke-width=2><title>{title}</title></line>'
-            )
-        if far:
-            out.append(
-                f'<text x={w - pad_r} y={y0 - 6} class=out fill="{COL[arm]}">'
-                f'{", ".join(far)} ▶</text>'
             )
     out.append("</svg>")
     return "".join(out)
@@ -223,39 +273,73 @@ def page(runs, meta):
 
     # KPI cards
     cards = []
-    for t in tasks:
+    for num, t in enumerate(tasks, 1):
         ok = {arm: sum(r["ok"] for r in cells[t][arm]) for arm in ARMS}
         n = len(cells[t]["with"])
         warn = " flag" if ok["with"] < ok["without"] else ""
         spec = TASKS[t]
-        trap = f'<div class=trap>Trap: {escape(spec["trap"]["name"])}</div>' if spec["trap"] else ""
+        # the trap line only where some run fell in: otherwise it explains nothing
+        fell = any(r["trap"] for arm in ARMS for r in cells[t][arm])
+        trap = f'<div class=trap>Trap: {escape(spec["trap"]["name"])}</div>' if fell else ""
+        kind = f'<div class=kind>{escape(spec["kind"])}</div>' if spec["kind"] else ""
+        secs = f'{m(t, "with", "secs"):.0f}s vs {m(t, "without", "secs"):.0f}s'
+        cost = f'{m(t, "with", "cost"):.1f}¢ vs {m(t, "without", "cost"):.1f}¢'
         cards.append(
-            f'<div class="card{warn}"><div class=head><h3>{t}</h3>'
-            f'<div class=kind>{escape(spec["kind"])}</div>'
+            f'<div class="card{warn}"><div class=head><div class=num>Task {num}</div><h3>{t}</h3>'
+            f'{kind}'
             f'<div class=prompt title="the exact prompt given to claude -p">'
             f'{escape(spec["prompt"])}</div></div>'
-            f'<div><div class=big>{saved(t, "secs"):.0%}<small> faster</small></div>'
-            f'<div class=big>{saved(t, "cost"):.0%}<small> cheaper</small></div></div>'
+            f'<div><div class=big>{saved(t, "secs"):.0%}<small> faster</small>'
+            f"<span class=vs title='{VS_TITLE}'>— {secs}</span></div>"
+            f'<div class=big>{saved(t, "cost"):.0%}<small> cheaper</small>'
+            f"<span class=vs title='{VS_TITLE}'>— {cost}</span></div></div>"
             f'<div><div class=acc>correct: <b>{ok["with"]}/{n}</b> with · '
             f'<b>{ok["without"]}/{n}</b> without</div>{trap}</div></div>'
         )
 
-    # Gauss grid
-    grid = ["<div class=grid3>"]
-    for key, label, fmt in METRICS:
-        for t in tasks:
-            fits = {a: robust_fit([val(r, key) for r in cells[t][a]]) for a in ARMS}
-            sub = " · ".join(
-                f'<span style="color:{COL[a]}">μ {fmt.format(fits[a][0])}, '
-                f"σ {fmt.format(fits[a][1])}</span>"
-                for a in ARMS
-            )
+    # Chapters: what the chart shows first, then one panel per task
+    def caption(num, t):
+        return f"<figcaption><span class=tnum>Task {num}</span> <b>{t}</b>"
+
+    act = [
+        "<h3 class=chapter>Activation"
+        "<div class=legend-top><span class=lw>with the skill only</span></div></h3>",
+        "<div class=grid3>",
+    ]
+    for num, t in enumerate(tasks, 1):
+        rs = cells[t]["with"]
+        loaded = sum(r["skill_tool"] for r in rs)
+        dots = "".join(
+            f'<i class="run{" on" if r["skill_tool"] else ""}" '
+            f'title="run #{r["i"]}: {"" if r["skill_tool"] else "did not "}load the skill'
+            f'{", went through db-cli.py" if r["used_cli"] else ""}"></i>'
+            for r in sorted(rs, key=lambda r: r["i"])
+        )
+        act.append(
+            f"<figure class=act>{caption(num, t)}</figcaption>"
+            f"<div class=actbig>{loaded / len(rs):.0%}"
+            f"<small> loaded the skill — {loaded}/{len(rs)}</small></div>"
+            f"<div class=dots>{dots}</div></figure>"
+        )
+    act.append("</div>")
+    grid = []
+    metrics = METRICS[:2] + [ADDED] if all("ctx_added" in r for r in runs) else METRICS
+    for key, label, fmt in metrics:
+        title = label[0].upper() + label[1:]
+        grid.append(f"<h3 class=chapter>{title}{LEGEND}</h3><div class=grid3>")
+        for num, t in enumerate(tasks, 1):
+            # median ± robust σ: the spread of single runs, not a confidence interval
+            spread = "<span class=arms>" + " <span class=vs>vs</span> ".join(
+                f'<span style="color:{COL[a]}">'
+                f"{UNIT[key].format(fmt.format(mu))} ± {UNIT[key].format(fmt.format(sd))}</span>"
+                for a in ("with", "without")
+                for mu, sd in [robust_fit([val(r, key) for r in cells[t][a]])]
+            ) + "</span>"
             grid.append(
-                f"<figure><figcaption><b>{t}</b> — {label}<br>"
-                f"<small>{sub}</small></figcaption>"
-                f"{gauss_panel(cells[t], key, fmt)}</figure>"
+                f"<figure>{caption(num, t)}{spread}</figcaption>"
+                f"{gauss_panel(cells[t], key, fmt, UNIT[key])}</figure>"
             )
-    grid.append("</div>")
+        grid.append("</div>")
 
     # correctness
     corr = []
@@ -314,7 +398,7 @@ def page(runs, meta):
         "time s (med)",
         "context tok (med)",
         "output tok (med)",
-        "cost $ (med)",
+        "cost ¢ (med)",
         "tool calls (med)",
     ]
     body = []
@@ -333,13 +417,13 @@ def page(runs, meta):
                     f'{m(t, arm, "secs"):.0f}',
                     f'{med(r["in_tok"] for r in rs):,.0f}',
                     f'{med(r["out_tok"] for r in rs):,.0f}',
-                    f'{m(t, arm, "cost"):.3f}',
+                    f'{m(t, arm, "cost"):.1f}',
                     f'{med(r["tools"] for r in rs):.0f}',
                 ]
             )
     summary = table(head, body)
     every = table(
-        ["task", "arm", "#", "verdict", "route", "s", "$", "tools", "final answer"],
+        ["task", "arm", "#", "verdict", "route", "s", "¢", "tools", "final answer"],
         [
             [
                 r["task"],
@@ -348,7 +432,7 @@ def page(runs, meta):
                 verdict(r),
                 r["route"],
                 f'{r["secs"]:.0f}',
-                f'{r["cost"]:.3f}',
+                f'{r["cost"] * 100:.1f}',
                 r["tools"],
                 f'<div class=ans>{escape(r["answer"])}</div>',
             ]
@@ -372,12 +456,9 @@ def page(runs, meta):
         )
     tasks_n, arms_n = len(tasks), len(ARMS)
     meta_html = (
-        f"<b>{len(runs)}</b> headless runs = <b>{tasks_n}</b> tasks (the cards below) × "
-        f"<b>{arms_n}</b> arms (with / without the skill) × "
-        f"<b>{len(runs) // (tasks_n * arms_n)}</b> runs each, to average out the noise; "
         f'model <code>{meta.get("model")}</code>, '
         f'Claude Code {meta.get("claude_code")}, repo at <code>{meta.get("commit")}</code>, '
-        f'finished {meta.get("finished")} after ~{meta.get("wall_min")} min'
+        f'finished {meta.get("finished")}'
     )
     cost_total = sum(r["cost"] for r in runs)
     tok_total = sum(r["in_tok"] + r["out_tok"] for r in runs)
@@ -385,12 +466,34 @@ def page(runs, meta):
         f"<b>${cost_total:.2f}</b> at API prices for this one pass "
         f"({tok_total / 1e6:.1f}M tokens, ~${cost_total / len(runs):.2f} per run)"
     )
+    n_each = len(runs) // (tasks_n * arms_n)
+    terms = [  # (value, label, operator after it)
+        (tasks_n, "tasks<br>(see below)", "×"),
+        (arms_n, "arms<br>(with / without the skill)", "×"),
+        (n_each, "runs each<br>(to average out noise)", "="),
+        (len(runs), "headless runs", "="),
+        (f"${cost_total:.2f}", "total cost<br>(at API prices)", "·"),
+        (f'~{meta.get("wall_min")} min', "total time<br>(6 runs at a time)", ""),
+    ]
+    eq_html = "".join(
+        f'<span class="term{" total" if i >= 3 else ""}"><b>{v}</b><small>{label}</small></span>'
+        + (f"<span class=op>{op}</span>" if op else "")
+        for i, (v, label, op) in enumerate(terms)
+    )
+    agent_min = sum(r["secs"] for r in runs) / 60
+    time_html = (
+        f'<b>~{meta.get("wall_min")} min</b> on the clock, 6 runs at a time '
+        f"({agent_min:.0f} min of agent time added up, ~{agent_min * 60 / len(runs):.0f} s per run)"
+    )
     return (
-        tpl.replace("{{META}}", meta_html)
+        tpl.replace("{{EQ}}", eq_html)
+        .replace("{{TIME}}", time_html)
+        .replace("{{META}}", meta_html)
         .replace("{{COST}}", cost_html)
         .replace("{{FINDINGS}}", "".join(findings))
         .replace("{{CARDS}}", "".join(cards))
         .replace("{{GAUSS}}", "".join(grid))
+        .replace("{{ACTIVATION}}", "".join(act))
         .replace("{{CORRECT}}", corr_svg)
         .replace("{{SAVINGS}}", sav_svg)
         .replace("{{ROUTES}}", route_svg)
