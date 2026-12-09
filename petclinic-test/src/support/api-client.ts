@@ -28,7 +28,31 @@ export class ApiClient {
     return response.data;
   }
 
+  /** An owner with one dog, born on `birthDate`; returns both ids. */
+  async ownerWithDog(dogName: string, birthDate: string): Promise<{ownerId: number; petId: number}> {
+    const owner = await this.client.post('/owners', {
+      firstName: 'Kevin', lastName: 'McCallister', address: '671 Lincoln Ave', city: 'Winnetka',
+      telephone: '0712345678',
+    });
+    const ownerId = idOf(owner.headers.location);
+    const types = await this.client.get<{id: number; name: string}[]>('/pettypes');
+    const dog = types.data.find(t => t.name === 'dog')!;
+    const pet = await this.client.post(`/owners/${ownerId}/pets`, {name: dogName, birthDate, type: dog});
+    return {ownerId, petId: idOf(pet.headers.location)};
+  }
+
+  /** The HTTP status the backend answers a visit booked straight through the API. */
+  async bookVisit(ownerId: number, petId: number, date: string, description: string): Promise<number> {
+    const response = await this.client.post(`/owners/${ownerId}/pets/${petId}/visits`, {date, description},
+      {validateStatus: () => true});
+    return response.status;
+  }
+
   static sortedByDate<T extends {date: string}>(rows: T[]): T[] {
     return [...rows].sort((a, b) => a.date.localeCompare(b.date));
   }
+}
+
+function idOf(location: string): number {
+  return Number(location.substring(location.lastIndexOf('/') + 1));
 }

@@ -23,6 +23,7 @@ import victor.training.petclinic.rest.dto.VisitDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -57,12 +58,14 @@ public class VisitTest {
 
     int visitId;
     int petId;
+    int ownerId;
     @Autowired
     private PetTypeRepository petTypeRepository;
 
     @BeforeEach
     final void before() {
         Owner owner = ownerRepository.save(TestData.anOwner());
+        ownerId = owner.getId();
         Pet pet = TestData.aPet();
         pet.setOwner(owner);
         pet.setType(petTypeRepository.save(TestData.aPetType("dog")));
@@ -261,5 +264,55 @@ public class VisitTest {
             assertThat(visit.getPet().getId()).isEqualTo(petId);
             assertThat(visit.getDate()).isNotNull();
         });
+    }
+
+    @Test
+    void create_beforeThePetWasBorn_isRefused() throws Exception {
+        VisitDto newVisit = new VisitDto()
+                .setPetId(petId)
+                .setDate(PetTest.BIRTH_DATE.minusDays(1))
+                .setDescription("ate the Christmas tinsel");
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void addToOwnersPet_beforeThePetWasBorn_isRefused() throws Exception {
+        bookOnOwnersPet(PetTest.BIRTH_DATE.minusDays(1))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void addToOwnersPet_moreThanOneYearAhead_isRefused() throws Exception {
+        bookOnOwnersPet(LocalDate.now().plusYears(1).plusDays(1))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void addToOwnersPet_onBothEdgesOfTheRange_isAccepted() throws Exception {
+        bookOnOwnersPet(PetTest.BIRTH_DATE).andExpect(status().isCreated());
+        bookOnOwnersPet(LocalDate.now().plusYears(1)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void update_moreThanOneYearAhead_isRefused() throws Exception {
+        VisitFieldsDto update = new VisitFieldsDto()
+                .setDate(LocalDate.now().plusYears(1).plusDays(1))
+                .setDescription("rabies shot");
+
+        mockMvc.perform(put("/api/visits/" + visitId)
+                .content(mapper.writeValueAsString(update))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+    }
+
+    private ResultActions bookOnOwnersPet(LocalDate date) throws Exception {
+        VisitFieldsDto visit = new VisitFieldsDto().setDate(date).setDescription("checkup");
+        return mockMvc.perform(post("/api/owners/" + ownerId + "/pets/" + petId + "/visits")
+                .content(mapper.writeValueAsString(visit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE));
     }
 }
