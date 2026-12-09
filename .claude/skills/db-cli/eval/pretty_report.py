@@ -11,7 +11,7 @@ the parsed metrics of every run plus how they ran, small enough to commit, so th
 rebuilt later without the 31 MB of raw logs.
 """
 
-import json, math, statistics, sys
+import json, math, re, statistics, sys
 from collections import Counter, defaultdict
 from datetime import datetime
 from html import escape
@@ -315,11 +315,18 @@ def page(runs, meta):
             f'{", went through db-cli.py" if r["used_cli"] else ""}"></i>'
             for r in sorted(rs, key=lambda r: r["i"])
         )
+        # below 100%, say what the other runs did instead
+        found = sum(r["used_cli"] and not r["skill_tool"] for r in rs)
+        missed = len(rs) - loaded - found
+        parts = [f"{found} found db-cli.py by scanning the repo, without loading the skill"] * (
+            found > 0
+        ) + [f"{missed} never reached db-cli.py"] * (missed > 0)
+        why = f"<div class=actnote>The other {'; '.join(parts)}.</div>" if parts else ""
         act.append(
             f"<figure class=act>{caption(num, t)}</figcaption>"
             f"<div class=actbig>{loaded / len(rs):.0%}"
             f"<small> loaded the skill — {loaded}/{len(rs)}</small></div>"
-            f"<div class=dots>{dots}</div></figure>"
+            f"<div class=dots>{dots}</div>{why}</figure>"
         )
     act.append("</div>")
     grid = []
@@ -329,7 +336,10 @@ def page(runs, meta):
         grid.append(f"<h3 class=chapter>{title}{LEGEND}</h3><div class=grid3>")
         for num, t in enumerate(tasks, 1):
             # median ± robust σ: the spread of single runs, not a confidence interval
-            spread = "<span class=arms>" + " <span class=vs>vs</span> ".join(
+            gain = saved(t, key)  # how much less the skill took, on the medians
+            sign = f"−{gain:.0%}" if gain >= 0 else f"+{-gain:.0%}"
+            pct = f'<span class="pct{" worse" if gain < 0 else ""}">{sign}:</span> '
+            spread = f"<span class=arms>{pct}" + " <span class=vs>vs</span> ".join(
                 f'<span style="color:{COL[a]}">'
                 f"{UNIT[key].format(fmt.format(mu))} ± {UNIT[key].format(fmt.format(sd))}</span>"
                 for a in ("with", "without")
@@ -455,10 +465,12 @@ def page(runs, meta):
             f'{why if trapped else ""}.{sample}</div>'
         )
     tasks_n, arms_n = len(tasks), len(ARMS)
+    # claude-sonnet-5-5 → Claude Sonnet 5.5
+    model = re.sub(r"-(\d+)-(\d+)$", r" \1.\2", meta.get("model") or "?")
+    model_html = f"using {model.replace('-', ' ').title()}"
     meta_html = (
-        f'model <code>{meta.get("model")}</code>, '
-        f'Claude Code {meta.get("claude_code")}, repo at <code>{meta.get("commit")}</code>, '
-        f'finished {meta.get("finished")}'
+        f'Claude Code {meta.get("claude_code")}, model <code>{meta.get("model")}</code>, '
+        f'repo at <code>{meta.get("commit")}</code>, finished {meta.get("finished")}'
     )
     cost_total = sum(r["cost"] for r in runs)
     tok_total = sum(r["in_tok"] + r["out_tok"] for r in runs)
@@ -471,7 +483,7 @@ def page(runs, meta):
         (tasks_n, "tasks<br>(see below)", "×"),
         (arms_n, "arms<br>(with / without the skill)", "×"),
         (n_each, "runs each<br>(to average out noise)", "="),
-        (len(runs), "headless runs", "="),
+        (len(runs), "headless runs<br>(<code>claude -p</code>)", "="),
         (f"${cost_total:.2f}", "total cost<br>(at API prices)", "·"),
         (f'~{meta.get("wall_min")} min', "total time<br>(6 runs at a time)", ""),
     ]
@@ -489,6 +501,7 @@ def page(runs, meta):
         tpl.replace("{{EQ}}", eq_html)
         .replace("{{TIME}}", time_html)
         .replace("{{META}}", meta_html)
+        .replace("{{MODEL}}", model_html)
         .replace("{{COST}}", cost_html)
         .replace("{{FINDINGS}}", "".join(findings))
         .replace("{{CARDS}}", "".join(cards))

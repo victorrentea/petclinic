@@ -70,7 +70,7 @@ blockquote { margin: 8px 0 0; padding: 6px 12px; border-left: 3px solid var(--li
 @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr } }
 figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 4px; box-shadow: var(--shadow) }
 figcaption { font-size: 13px } figcaption small { font-size: 11.5px }
-figcaption .arms { display: block; font-size: 12.5px; font-weight: 600; margin-top: 2px } figcaption .arms .vs { color: var(--mut); font-weight: 400 }
+figcaption .arms { display: block; font-size: 12.5px; font-weight: 600; margin-top: 2px } figcaption .arms .vs { color: var(--mut); font-weight: 400 } figcaption .pct { color: var(--fg); font-weight: 800 } figcaption .pct.worse { color: var(--bad) }
 .chapter { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 10px; font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--fg, inherit) }
 .chapter .legend-top { margin: 0 0 0 auto; font-weight: 400 }
 .chapter small { font-size: 13px; font-weight: 400; color: var(--mut) }
@@ -104,14 +104,16 @@ details summary { cursor: pointer; font-weight: 600; margin: 8px 0 }
 ol.how li { margin-bottom: 6px }
 .explain { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin: 14px 0 6px; font-size: 13.5px }
 .explain summary.t { font-weight: 700; cursor: pointer } .explain[open] summary.t { margin-bottom: 4px }
+.explain .runmeta { margin: 0 0 8px; color: var(--mut); font-size: 12.5px }
 .explain ol { margin: 0; padding-left: 20px } .explain li { margin: 3px 0 }
 </style>
 <main>
 <h1>Does the <code>db-cli</code> skill pay off?</h1>
 <p class=lead>Each task is answered by fresh headless Claude Code agents, in a copy of the repo with the skill and in one without it.</p>
 <div class=eq>{{EQ}}</div>
-<div class=meta>{{META}}</div>
-<details class=explain><summary class=t>How an eval works</summary>
+<div class=meta>{{MODEL}}</div>
+<details class=explain><summary class=t>Details</summary>
+<p class=runmeta>{{META}}</p>
 <ol>
   <li><b>Task</b> = a prompt with a known right answer, plus a known trap. A script grades every final answer (expected facts present, trap absent), so no human judges it.</li>
   <li><b>Arm</b> = one variant of the setup. Here two copies of the same repo, identical except that one has the skill deleted. That one difference is the thing being measured: an A/B test.</li>
