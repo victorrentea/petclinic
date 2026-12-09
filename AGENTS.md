@@ -124,6 +124,9 @@ which is a different and much cheaper thing: proxy URLs, no runner render, no pu
 
 
 ### Database
+- **Look at the data before deciding anything about it** (sorting, filtering, validation, indexes,
+  formats): sample the real rows and their collation in the dev DB first (`postgres-db` MCP, or
+  the `db-cli` skill when MCP is off). Column names alone hide free-text formats and diacritics.
 - **Dev:** Embedded PostgreSQL via `./start-database.sh` (Java jar, localhost:5432)
 - **Tests:** Embedded PostgreSQL (auto-started in-process, no setup needed)
 - **Flyway boots from three locations** (`ddl-auto=none`); an empty DB before that is normal.
@@ -160,6 +163,9 @@ Core entities and relationships:
 - **Pet** 1→N **Visit**
 - **Vet** N→N **Specialty** (via `vet_specialties` join table)
 - **User** 1→N **Role**
+
+**Expected volume:** ~100,000 owners next year (business, Dec 2026). Any list of owners
+is paged and sorted server-side, and every sort/filter it offers is backed by an index.
 
 ## Core Values
 - Write non-trivial code using TDD
