@@ -32,15 +32,26 @@ async function expectOwnersListed(world: PlaywrightWorld, expected: string[]): P
  * the Given instead of looking like a broken search.
  */
 Given('the clinic has these owners', async function (this: PlaywrightWorld, owners: DataTable) {
-  const {data} = await axios.get(`${API_BASE}/owners`, {timeout: 10_000});
-  if (!Array.isArray(data) || data.length === 0) {
+  const all = await allOwners();
+  if (all.length === 0) {
     throw new Error('The API returned no owners — is the backend up, and was the DB reset to ' +
       'the @fixture:default this feature declares?');
   }
-  const names: string[] = data.map(fullName);
+  const names: string[] = all.map(fullName);
   expect(names).toEqual(expect.arrayContaining(owners.raw().map(([name]) => name.trim())));
   this.allOwnerNames = names;
+  this.ownerCount = all.length;
 });
+
+/** Walks the API's pages: one holds at most 20 owners. */
+async function allOwners(): Promise<{firstName: string; lastName: string}[]> {
+  const owners = [];
+  for (let page = 0; ; page++) {
+    const {data} = await axios.get(`${API_BASE}/owners?size=20&page=${page}`, {timeout: 10_000});
+    owners.push(...data.content);
+    if (data.content.length === 0 || owners.length >= data.totalElements) return owners;
+  }
+}
 
 When('I open the owners page', async function (this: PlaywrightWorld) {
   await OwnersPage.open(this.page);
@@ -54,6 +65,7 @@ Then('exactly these owners are listed: {string}', async function (this: Playwrig
   await expectOwnersListed(this, namesIn(owners));
 });
 
-Then('every owner in the clinic is listed', async function (this: PlaywrightWorld) {
-  await expectOwnersListed(this, this.requireAllOwnerNames());
+Then('the paginator counts every owner in the clinic', async function (this: PlaywrightWorld) {
+  this.requireAllOwnerNames();
+  await expect.poll(() => new OwnersPage(this.page).totalCount(), {timeout: 10_000}).toBe(this.ownerCount);
 });

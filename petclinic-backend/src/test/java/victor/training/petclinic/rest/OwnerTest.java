@@ -16,6 +16,8 @@ import java.util.List;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import io.zonky.test.db.AutoConfigureEmbeddedDatabase;
@@ -33,7 +35,6 @@ import victor.training.petclinic.rest.dto.PetTypeDto;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -128,9 +129,7 @@ public class OwnerTest {
 
     @Test
     void getAll() throws Exception {
-        List<OwnerDto> owners = search("/api/owners");
-
-        assertThat(owners)
+        assertThat(search("/api/owners").content())
                 .extracting(OwnerDto::getId, OwnerDto::getFirstName, OwnerDto::getLastName)
                 .contains(Assertions.tuple(ownerId, "George", "Franklin"));
     }
@@ -141,30 +140,167 @@ public class OwnerTest {
         owner2.setLastName("JavaBeans");
         int owner2Id = ownerRepository.save(owner2).getId();
 
-        List<OwnerDto> owners = search("/api/owners?lastName=Java");
-
-        assertThat(owners)
+        assertThat(search("/api/owners?lastName=Java").content())
                 .extracting(OwnerDto::getId, OwnerDto::getLastName)
                 .contains(Assertions.tuple(owner2Id, "JavaBeans"));
     }
 
-    private List<OwnerDto> search(String uriTemplate) throws Exception {
+    record Page(List<OwnerDto> content, long totalElements) {
+        List<Integer> ids() {
+            return content.stream().map(OwnerDto::getId).toList();
+        }
+    }
+
+    private Page search(String uriTemplate) throws Exception {
         String responseJson = mockMvc.perform(get(uriTemplate))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
+        return mapper.readValue(responseJson, Page.class);
+    }
 
-        return mapper.readValue(responseJson, new TypeReference<List<OwnerDto>>() {
-        });
+    private int saveOwner(String firstName, String lastName, String city) {
+        Owner owner = TestData.anOwner();
+        owner.setFirstName(firstName);
+        owner.setLastName(lastName);
+        owner.setCity(city);
+        return ownerRepository.save(owner).getId();
+    }
+
+    /** George Franklin from before() plus 25 more: 26 owners, as in the seed. */
+    private void save25MoreOwners() {
+        for (int i = 0; i < 25; i++) {
+            saveOwner("First" + i, "Last" + (char) ('A' + i), "City" + i);
+        }
     }
 
     @Test
     void getAllWithNameFilter_notFound() throws Exception {
-        List<OwnerDto> results = search("/api/owners?lastName=NonExistent");
+        Page page = search("/api/owners?lastName=Zzzz");
 
-        assertThat(results).isEmpty();
+        assertThat(page.content()).isEmpty();
+        assertThat(page.totalElements()).isZero();
+    }
+
+    @Test
+    void page_default_is10OwnersOfAll() throws Exception {
+        save25MoreOwners();
+
+        Page page = search("/api/owners");
+
+        assertThat(page.content()).hasSize(10);
+        assertThat(page.totalElements()).isEqualTo(26);
+    }
+
+    @Test
+    void page_secondPageOfSize5_holdsOwners6To10() throws Exception {
+        save25MoreOwners();
+        List<Integer> first10 = search("/api/owners").ids();
+
+        Page page = search("/api/owners?page=1&size=5");
+
+        assertThat(page.ids()).isEqualTo(first10.subList(5, 10));
+        assertThat(page.totalElements()).isEqualTo(26);
+    }
+
+    @Test
+    void sort_defaultIsLastNameThenFirstName() throws Exception {
+        ownerRepository.delete(ownerRepository.findById(ownerId).orElseThrow());
+        int annaZed = saveOwner("Anna", "Zed", "X");
+        int bobAdams = saveOwner("Bob", "Adams", "X");
+        int alAdams = saveOwner("Al", "Adams", "X");
+
+        assertThat(search("/api/owners").ids()).containsExactly(alAdams, bobAdams, annaZed);
+    }
+
+    @Test
+    void sort_identicalNames_splitAcrossPagesById() throws Exception {
+        List<Integer> kevins = new java.util.ArrayList<>();
+        for (int i = 0; i < 7; i++) {
+            kevins.add(saveOwner("Kevin", "McCallister", "Chicago"));
+        }
+
+        Page page0 = search("/api/owners?lastName=McCallister&sort=name&size=5&page=0");
+        Page page1 = search("/api/owners?lastName=McCallister&sort=name&size=5&page=1");
+
+        List<Integer> walked = new java.util.ArrayList<>(page0.ids());
+        walked.addAll(page1.ids());
+        assertThat(walked).isEqualTo(kevins.stream().sorted().toList());
+    }
+
+    @Test
+    void sort_byCity_bothDirections() throws Exception {
+        ownerRepository.delete(ownerRepository.findById(ownerId).orElseThrow());
+        int boston = saveOwner("A", "A", "Boston");
+        int austin = saveOwner("B", "B", "Austin");
+        int chicago = saveOwner("C", "C", "Chicago");
+
+        assertThat(search("/api/owners?sort=city").ids()).containsExactly(austin, boston, chicago);
+        assertThat(search("/api/owners?sort=city&direction=desc").ids()).containsExactly(chicago, boston, austin);
+    }
+
+    @Test
+    void sort_caseAndAccentsSitTogether() throws Exception {
+        ownerRepository.delete(ownerRepository.findById(ownerId).orElseThrow());
+        int fargo = saveOwner("A", "A", "Fargo");
+        int edamAccent = saveOwner("B", "B", "Édam");
+        int edamLower = saveOwner("C", "C", "edam");
+
+        assertThat(search("/api/owners?sort=city").ids())
+                .containsExactlyInAnyOrder(fargo, edamAccent, edamLower)
+                .endsWith(fargo);
+    }
+
+    @Test
+    void filter_totalCountsOnlyMatches() throws Exception {
+        save25MoreOwners();
+        for (int i = 0; i < 12; i++) {
+            saveOwner("Harry" + i, "Potter" + i, "Hogwarts");
+        }
+
+        Page page = search("/api/owners?lastName=Pot&size=5");
+
+        assertThat(page.content()).hasSize(5)
+                .allSatisfy(owner -> assertThat(owner.getLastName()).startsWith("Pot"));
+        assertThat(page.totalElements()).isEqualTo(12);
+    }
+
+    @Test
+    void pagePastTheEnd_isEmptyWithRealTotal() throws Exception {
+        for (int i = 0; i < 12; i++) {
+            saveOwner("Harry" + i, "Potter" + i, "Hogwarts");
+        }
+
+        Page page = search("/api/owners?lastName=Pot&page=5&size=5");
+
+        assertThat(page.content()).isEmpty();
+        assertThat(page.totalElements()).isEqualTo(12);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"sort=address", "sort=telephone", "sort=pets", "sort=lastName"})
+    void badSort_is400ListingNameAndCity(String query) throws Exception {
+        mockMvc.perform(get("/api/owners?" + query))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value(org.hamcrest.Matchers.allOf(
+                        org.hamcrest.Matchers.containsString("name"),
+                        org.hamcrest.Matchers.containsString("city"))));
+    }
+
+    @Test
+    void badSize_is400NamingAllowedSizes() throws Exception {
+        mockMvc.perform(get("/api/owners?size=7"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0]").value(org.hamcrest.Matchers.containsString("5, 10, 20")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"direction=up", "size=100000", "page=-1"})
+    void badPagingParameter_is400(String query) throws Exception {
+        mockMvc.perform(get("/api/owners?" + query))
+                .andExpect(status().isBadRequest());
     }
 
     @Test

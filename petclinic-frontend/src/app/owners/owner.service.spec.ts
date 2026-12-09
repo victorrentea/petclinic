@@ -48,16 +48,6 @@ describe('OwnerService', () => {
     httpTestingController.verify();
   });
 
-  it('should return expected owners (called once)', () => {
-    ownerService
-      .getOwners()
-      .subscribe((owners) => expect(owners).toEqual(expectedOwners), fail);
-
-    const req = httpTestingController.expectOne(ownerService.entityUrl);
-    expect(req.request.method).toEqual('GET');
-    req.flush(expectedOwners);
-  });
-
   it('search the owner by id', () => {
     ownerService.getOwnerById(1).subscribe((owner) => {
       expect(owner).toEqual(expectedOwners[0]);
@@ -131,15 +121,24 @@ describe('OwnerService', () => {
     req.flush(null);
   });
 
-  it('search owners by last name prefix', () => {
-    ownerService.searchOwners('Fr').subscribe((owners) => {
-      expect(owners).toEqual(expectedOwners);
-    });
+  it('search owners asks the API for one page, sorted and filtered', () => {
+    const page = { content: expectedOwners, totalElements: 26 };
+    ownerService
+      .searchOwners({ lastName: 'Fr', page: 2, size: 5, sort: 'city', direction: 'desc' })
+      .subscribe((result) => expect(result).toEqual(page), fail);
 
     const req = httpTestingController.expectOne(
-      ownerService.entityUrl + '?lastName=Fr'
+      ownerService.entityUrl + '?page=2&size=5&sort=city&direction=desc&lastName=Fr'
     );
     expect(req.request.method).toEqual('GET');
-    req.flush(expectedOwners);
+    req.flush(page);
+  });
+
+  it('search owners leaves out an empty last name', () => {
+    ownerService.searchOwners({ lastName: '', page: 0, size: 10, sort: 'name', direction: 'asc' }).subscribe();
+
+    httpTestingController
+      .expectOne(ownerService.entityUrl + '?page=0&size=10&sort=name&direction=asc')
+      .flush({ content: [], totalElements: 0 });
   });
 });

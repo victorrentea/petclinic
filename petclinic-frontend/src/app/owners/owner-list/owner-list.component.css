@@ -77,3 +77,125 @@ display:none;
     align-items: flex-start;
   }
 }
+
+/* fixed widths: the columns must not jump when the sorted data changes */
+#ownersTable table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+#ownersTable th:nth-child(1) { width: 20%; }
+#ownersTable th:nth-child(2) { width: 25%; }
+#ownersTable th:nth-child(3) { width: 15%; }
+#ownersTable th:nth-child(4) { width: 20%; }
+#ownersTable th:nth-child(5) { width: 20%; }
+
+/* one line per cell, so every row has the same height */
+#ownersTable td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.grid-footer {
+  display: flex;
+  align-items: center;
+  background: white;
+}
+
+.add-owner {
+  margin-left: 8px;
+}
+
+.grid-footer mat-paginator {
+  flex: 1;
+}
+
+.no-owners {
+  text-align: center;
+  padding: 48px 0;
+  font-size: 18px;
+}
+
+.no-owners-emoji {
+  font-size: 72px;
+  line-height: 1.2;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.pager-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  cursor: pointer;
+}
+
+.pager-btn:hover:not(:disabled) {
+  background: #f0f0f0;
+}
+
+.pager-btn.current {
+  background: #34302d;
+  border-color: #6db33f;
+  color: white;
+  cursor: default;
+}
+
+.pager-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pager-gap {
+  padding: 0 4px;
+}
+
+/* the pager above replaces the paginator's own arrows */
+.grid-footer ::ng-deep .mat-mdc-paginator-navigation-previous,
+.grid-footer ::ng-deep .mat-mdc-paginator-navigation-next {
+  display: none;
+}
+
+/* sort arrows always visible: dim while the column is not sorted, bright white when it is */
+#ownersTable ::ng-deep .mat-sort-header-arrow {
+  color: white;
+  opacity: 0.4 !important;
+  /* Material slides an unsorted arrow up and down on hover; keep it still */
+  transform: none !important;
+}
+
+#ownersTable ::ng-deep .mat-sort-header-sorted .mat-sort-header-arrow {
+  opacity: 1 !important;
+}
+
+/* label, input and buttons on one line; the buttons end at the table's right edge */
+#lastNameGroup {
+  display: flex;
+  align-items: center;
+}
+
+#lastNameGroup .search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px 0 15px;
+}
+
+#lastNameGroup .search-buttons {
+  flex: none;
+  white-space: nowrap;
+  padding-right: 15px;
+}
+
+#lastNameGroup label {
+  margin: 0;
+  padding-top: 0;
+}

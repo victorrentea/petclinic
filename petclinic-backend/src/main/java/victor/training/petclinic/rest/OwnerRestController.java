@@ -5,12 +5,16 @@ import java.util.List;
 
 import io.opentelemetry.instrumentation.annotations.WithSpan;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.transaction.Transactional;
+import jakarta.validation.ValidationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -37,6 +41,7 @@ import victor.training.petclinic.repository.PetTypeRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.OwnerDto;
 import victor.training.petclinic.rest.dto.OwnerFieldsDto;
+import victor.training.petclinic.rest.dto.OwnerPageDto;
 import victor.training.petclinic.rest.dto.PetDto;
 import victor.training.petclinic.rest.dto.PetFieldsDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
@@ -78,14 +83,42 @@ public class OwnerRestController {
         this.notificationSender = notificationSender;
     }
 
-    @Operation(operationId = "listOwners", summary = "List owners")
+    private static final List<Integer> PAGE_SIZES = List.of(5, 10, 20);
+
+    @Operation(operationId = "listOwners", summary = "List one page of owners, sorted and filtered by last name")
     @ApiResponse(responseCode = "200", description = "OK",
             content = @Content(mediaType = "application/json",
-                    array = @ArraySchema(schema = @Schema(implementation = OwnerDto.class)),
+                    schema = @Schema(implementation = OwnerPageDto.class),
                     examples = @ExampleObject(name = "sample", value = ApiExamples.OWNERS)))
     @GetMapping(produces = "application/json")
-    public List<OwnerDto> listOwners(@RequestParam(name = "lastName", defaultValue = "") String lastName) {
-        return ownerMapper.toOwnerDtoCollection(ownerRepository.findByLastNameStartingWith(lastName));
+    public OwnerPageDto listOwners(
+            @Parameter(description = "Case-sensitive prefix of the last name") @RequestParam(
+                    defaultValue = "") String lastName,
+            @Parameter(description = "Page number, counting from 0") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Owners per page: 5, 10 or 20") @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "name sorts by last name, then first name",
+                    schema = @Schema(allowableValues = {"name", "city"}, defaultValue = "name")) @RequestParam(
+                            defaultValue = "name") String sort,
+            @Parameter(description = "Sort direction",
+                    schema = @Schema(allowableValues = {"asc", "desc"}, defaultValue = "asc")) @RequestParam(
+                            defaultValue = "asc") String direction) {
+        if (!PAGE_SIZES.contains(size)) {
+            throw new ValidationException("size must be one of: 5, 10, 20");
+        }
+        if (page < 0) {
+            throw new ValidationException("page must be 0 or more");
+        }
+        Sort order = OwnerSort.parse(sort).toSort(parseDirection(direction));
+        Page<Owner> owners = ownerRepository.findByLastNameStartingWith(lastName, PageRequest.of(page, size, order));
+        return new OwnerPageDto(ownerMapper.toOwnerDtoCollection(owners.getContent()), owners.getTotalElements());
+    }
+
+    private static Sort.Direction parseDirection(String direction) {
+        return switch (direction) {
+            case "asc" -> Sort.Direction.ASC;
+            case "desc" -> Sort.Direction.DESC;
+            default -> throw new ValidationException("direction must be one of: asc, desc");
+        };
     }
 
     @Operation(operationId = "countOwners", summary = "Count owners")
