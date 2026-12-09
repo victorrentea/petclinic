@@ -14,6 +14,9 @@
   slowed down (`PW_SLOWMO`, default 400ms) and subtitled with its Gherkin steps plus a ✅/❌
   verdict — a caption bar drawn *in the page* (`src/support/captions.ts`), because Homebrew's
   ffmpeg has no drawtext/subtitles filter to burn one in afterwards.
+- `src/demo/<bug>.demo.ts` films a bug before/after its fix as an mp4 with karaoke subtitles and a
+  voice-over (`npx ts-node src/demo/bug-40.demo.ts before|after`, into `test-results/issue-40/`).
+  It is a film, not a test: it asserts nothing, and the bug's red→green proof is its `*.spec.ts`.
 - Docker cleanup when things break: `docker-compose -f docker-compose.test.yml down -v`
 - Layout: `src/` holds the scenarios (`*.spec.ts` + `*.dsl.ts`, `*.feature` + `*.glue.ts`),
   `src/pages/` the page objects, `src/support/` the fixtures/World, `src/genseq/` the Tempo→PlantUML tooling. Nothing generated
