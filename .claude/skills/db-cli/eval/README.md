@@ -11,7 +11,9 @@ date wrong in all 7 runs: `db-cli.py` prints the visit timestamp in UTC (`2024-0
 the agent reports that UTC date, while `psql` shows it in the database's timezone (`2024-03-04`).
 Without the skill `live-state` failed 3/7 times: the agent never reached the database.
 
-Open the HTML in a browser (`open .claude/skills/db-cli/eval/db-cli-skill.html`): tasks, a Gauss curve per arm for
+Live at https://victorrentea.github.io/petclinic/.claude/skills/db-cli/eval/db-cli-skill.html
+(republished by `pages-mirror.yml` on every push to `main`), or open it locally
+(`open .claude/skills/db-cli/eval/db-cli-skill.html`): tasks, a Gauss curve per arm for
 time, cost and context tokens, correctness, the route each run took, and every final answer.
 
 ### How it was run
