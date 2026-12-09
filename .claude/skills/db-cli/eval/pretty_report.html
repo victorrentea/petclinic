@@ -30,19 +30,30 @@ h2 { font-size: 19px; margin: 44px 0 6px }
 h3 { margin: 0 0 8px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--mut) }
 p.lead, .mut { color: var(--mut) }
 .meta { color: var(--mut); font-size: 13px; margin-bottom: 24px }
+.eq { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 18px; margin: 6px 0 12px }
+.eq .term { display: flex; flex-direction: column; align-items: center; text-align: center }
+.eq .term b { font-size: 44px; font-weight: 800; line-height: 1 }
+.eq .term.total b { color: var(--with) }
+.eq .term small { margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: var(--mut) }
+.eq .op { font-size: 34px; line-height: 44px; color: var(--mut) }
 code { font: 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--head); padding: 1px 5px; border-radius: 4px }
 pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; box-shadow: var(--shadow) }
 pre code { background: none; padding: 0 }
+h1 code { font-size: .9em; font-weight: 700; padding: 0 8px; border-radius: 6px }
 .legend-top { display: flex; gap: 18px; font-size: 13px; margin: 10px 0 0 }
 .legend-top span::before, .dot { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px }
 .lw::before { background: var(--with) } .lwo::before { background: var(--without) }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 20px }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: var(--shadow) }
 .card.flag { border-color: var(--bad) }
-.card .big { font-size: 30px; font-weight: 700; color: var(--with); line-height: 1.15 }
-.card .big small { font-size: 14px; font-weight: 500; color: var(--mut) }
+.card { container-type: inline-size }
+.card .big { font-size: 30px; font-weight: 700; color: var(--with); line-height: 1.2; white-space: nowrap }
+.card .big small, .card .big .vs { font-size: 13px; font-weight: 500; color: var(--mut) }
+.card .big .vs { margin-left: 4px; white-space: nowrap }
+.card h3 + .prompt { margin-top: 8px }
 .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0 }
 .card h3 { margin-bottom: 2px }
+.card .num { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); opacity: .75; margin-bottom: 2px }
 .card .head { display: flex; flex-direction: column }
 .card .head .prompt { flex: 1 }
 .card .kind { font-size: 12.5px; color: var(--mut); margin-bottom: 10px }
@@ -59,8 +70,21 @@ blockquote { margin: 8px 0 0; padding: 6px 12px; border-left: 3px solid var(--li
 @media (max-width: 860px) { .grid3 { grid-template-columns: 1fr } }
 figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 4px; box-shadow: var(--shadow) }
 figcaption { font-size: 13px } figcaption small { font-size: 11.5px }
+figcaption .arms { display: block; font-size: 12.5px; font-weight: 600; margin-top: 2px } figcaption .arms .vs { color: var(--mut); font-weight: 400 }
+.chapter { display: flex; align-items: baseline; gap: 12px; margin: 26px 0 10px; font-size: 17px; text-transform: none; letter-spacing: 0; color: var(--fg, inherit) }
+.chapter .legend-top { margin: 0 0 0 auto; font-weight: 400 }
+.chapter small { font-size: 13px; font-weight: 400; color: var(--mut) }
+figcaption .tnum { font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); margin-right: 4px }
+figure.act { padding-bottom: 14px }
+.actbig { margin-top: 10px; font-size: 30px; font-weight: 700; color: var(--with); line-height: 1.2 }
+.actbig small { font-size: 13px; font-weight: 500; color: var(--mut) }
+.dots { display: flex; gap: 6px; margin: 8px 0 6px }
+.dots .run { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--with); box-sizing: border-box }
+.dots .run.on { background: var(--with) }
+.actnote { font-size: 12.5px; color: var(--mut) }
 svg.chart { width: 100%; height: auto; display: block; overflow: visible }
 svg .axis { stroke: var(--line) } svg .tick { fill: var(--mut); font-size: 10px; text-anchor: middle }
+svg .mu { font-size: 10.5px; font-weight: 700 } svg .sig { font-size: 9.5px; font-weight: 600 }
 svg .lbl { fill: var(--fg); font-size: 12px } svg .val { fill: var(--mut); font-size: 12px; font-weight: 600 }
 svg .inbar { fill: #fff; font-size: 11px; text-anchor: middle; font-weight: 600 }
 svg .out { font-size: 10px; text-anchor: end; font-weight: 700 }
@@ -79,32 +103,28 @@ tr:last-child td { border-bottom: 0 }
 details summary { cursor: pointer; font-weight: 600; margin: 8px 0 }
 ol.how li { margin-bottom: 6px }
 .explain { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin: 14px 0 6px; font-size: 13.5px }
-.explain b.t { display: block; margin-bottom: 4px }
+.explain summary.t { font-weight: 700; cursor: pointer } .explain[open] summary.t { margin-bottom: 4px }
 .explain ol { margin: 0; padding-left: 20px } .explain li { margin: 3px 0 }
 </style>
 <main>
 <h1>Does the <code>db-cli</code> skill pay off?</h1>
-<p class=lead>Each task is answered by fresh headless Claude Code agents, in a copy of the repo with the skill and in one without it.
-  Same prompts, same machine, interleaved, so both arms share the load and the rate limits.</p>
+<p class=lead>Each task is answered by fresh headless Claude Code agents, in a copy of the repo with the skill and in one without it.</p>
+<div class=eq>{{EQ}}</div>
 <div class=meta>{{META}}</div>
-<div class=explain><b class=t>How an eval works</b>
+<details class=explain><summary class=t>How an eval works</summary>
 <ol>
   <li><b>Task</b> = a prompt with a known right answer, plus a known trap. A script grades every final answer (expected facts present, trap absent), so no human judges it.</li>
   <li><b>Arm</b> = one variant of the setup. Here two copies of the same repo, identical except that one has the skill deleted. That one difference is the thing being measured: an A/B test.</li>
   <li><b>Runs</b>: an agent is not deterministic. The same prompt takes a different route, time and cost on every try, so one run proves nothing.
-    Each task is asked 7 times in each arm, and the arms are compared on the median (correct answers, seconds, $, tokens).</li>
-  <li><b>Cost</b>: {{COST}}. Every agent run is billed, and the bill grows as tasks × arms × runs.
-    One pass is never the last one: every change to the skill, a prompt or a grading regex means running the whole matrix again.</li>
-</ol></div>
-<div class=legend-top><span class=lw>with the skill</span><span class=lwo>without the skill</span></div>
+    Each task is asked 7 times in each arm, and the arms are compared on the median (correct answers, seconds, cost, tokens).</li>
+  <li><b>Total cost</b>: {{COST}}.</li>
+  <li><b>Total time</b>: {{TIME}}.</li>
+</ol></details>
 
 <div class=cards>{{CARDS}}</div>
 {{FINDINGS}}
 
-<h2>Distributions</h2>
-<p class=mut>A normal curve per arm, fitted robustly (μ = median, σ = 1.4826 × MAD), so one straggler does not flatten it.
-  The ticks under each curve are the individual runs; a value off the chart is printed at the right edge with ▶.</p>
-<div class=legend-top><span class=lw>with the skill</span><span class=lwo>without the skill</span></div>
+{{ACTIVATION}}
 {{GAUSS}}
 
 <div class=two>
