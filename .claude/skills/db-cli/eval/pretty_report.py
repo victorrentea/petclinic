@@ -37,6 +37,27 @@ LEGEND = (
 # μ and σ on the curves carry their unit
 VS_TITLE = "median per run: with the skill vs without"
 UNIT = {"secs": "{}s", "cost": "{}¢", "in_tok": "{}k", "ctx_added": "{}k"}
+# what each percentage on a chart is about
+NOUN = {"secs": "time", "cost": "cost", "in_tok": "context", "ctx_added": "context"}
+# $/MTok, platform.claude.com/docs/en/about-claude/pricing (9 Dec 2026):
+# input, cache hit, 5-min cache write, output
+PRICES = {"claude-sonnet-5-5": (2, 0.10, 2.50, 10)}
+
+
+def model_name(model):
+    """claude-sonnet-5-5 → Claude Sonnet 5.5"""
+    return re.sub(r"-(\d+)-(\d+)$", r" \1.\2", model or "?").replace("-", " ").title()
+
+
+def cost_formula(model):
+    """How the cost of a run follows from its tokens, on that model's API prices."""
+    if model not in PRICES:
+        return ""
+    i, hit, write, o = (f"${x:g}" if x == int(x) else f"${x:.2f}" for x in PRICES[model])
+    return (
+        f"<small>= input tokens × {i}/M (cache hits {hit}/M, cache writes {write}/M)"
+        f" + output tokens × {o}/M</small>"
+    )
 
 
 def init_event(log: Path):
@@ -333,12 +354,14 @@ def page(runs, meta):
     metrics = METRICS[:2] + [ADDED] if all("ctx_added" in r for r in runs) else METRICS
     for key, label, fmt in metrics:
         title = label[0].upper() + label[1:]
+        if key == "cost":  # a price only means something for one model
+            title = f"Cost on {model_name(meta.get('model'))} (¢) {cost_formula(meta.get('model'))}"
         grid.append(f"<h3 class=chapter>{title}{LEGEND}</h3><div class=grid3>")
         for num, t in enumerate(tasks, 1):
             # median ± robust σ: the spread of single runs, not a confidence interval
             gain = saved(t, key)  # how much less the skill took, on the medians
             sign = f"−{gain:.0%}" if gain >= 0 else f"+{-gain:.0%}"
-            pct = f'<span class="pct{" worse" if gain < 0 else ""}">{sign}:</span> '
+            pct = f'<span class="pct{" worse" if gain < 0 else ""}">{sign} {NOUN[key]}:</span> '
             spread = f"<span class=arms>{pct}" + " <span class=vs>vs</span> ".join(
                 f'<span style="color:{COL[a]}">'
                 f"{UNIT[key].format(fmt.format(mu))} ± {UNIT[key].format(fmt.format(sd))}</span>"
@@ -466,8 +489,7 @@ def page(runs, meta):
         )
     tasks_n, arms_n = len(tasks), len(ARMS)
     # claude-sonnet-5-5 → Claude Sonnet 5.5
-    model = re.sub(r"-(\d+)-(\d+)$", r" \1.\2", meta.get("model") or "?")
-    model_html = f"using {model.replace('-', ' ').title()}"
+    model_html = f"using {model_name(meta.get('model'))}"
     meta_html = (
         f'Claude Code {meta.get("claude_code")}, model <code>{meta.get("model")}</code>, '
         f'repo at <code>{meta.get("commit")}</code>, finished {meta.get("finished")}'
