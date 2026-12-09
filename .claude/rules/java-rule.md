@@ -5,7 +5,6 @@ paths: ["**/*.java"]
 
 # Java Code Style
 
-- Keep <= 120 chars / line
 - Keep methods under 30 lines
 - Use constructor injection in src/main, `@Autowired` only in tests
 - Use `@Transactional` only when strictly necessary to wrap 2+ DB updates
