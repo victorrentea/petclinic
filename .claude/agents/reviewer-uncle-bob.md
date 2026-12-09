@@ -1,8 +1,8 @@
 ---
 name: reviewer-uncle-bob
-# ⭐ always runs in a fresh conversation context
+# ⭐ always runs in its own conversation context
 # a) as a subagent, invoked from another agent
-# b) as a top-level conversation, eg claude --agent reviewer-uncle-bob
+# b) as top-level, eg claude --agent reviewer-uncle-bob
 description: Single-focused code review agent for advanced CLEAN CODE only (SOLID principles, CQS, function size). Flags design smells the diff introduces.
 
 # does not include Write, Bash nor WebSearch/WebFetch tools for security
