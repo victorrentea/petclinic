@@ -67,6 +67,28 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "//": "4m30s after a turn ends, nag out loud to come back",
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/idle-nag.sh\" start"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "//": "a new prompt cancels the pending nag",
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/idle-nag.sh\" cancel"
+          }
+        ]
+      }
     ]
   },
   "autoMemoryEnabled": false
