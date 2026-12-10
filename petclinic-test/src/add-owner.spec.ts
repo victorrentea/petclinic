@@ -41,7 +41,7 @@ test('adds an owner from the New Owner form and finds them by last name', async 
   const owners = await addOwner(page, lastName);
   await owners.searchByLastName(lastName);
 
-  await expect(owners.ownerNames).toHaveText([`Ada ${lastName}`]);
+  await expect(owners.ownerNames).toHaveText([`${lastName}, Ada`]);
 });
 
 test('edits an owner from their own page and the change sticks', async ({page}) => {
