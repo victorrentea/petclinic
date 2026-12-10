@@ -43,7 +43,7 @@ The Owners area is where you keep records for the people who bring pets to the c
 
 ![](screenshots/owners-list.png)
 
-The list shows every registered owner. Each row includes the address, city, telephone, and the names of the pets associated with that owner. Above the table is a *Last name* search box — type a last name (or any prefix) and click *Find Owner* to narrow the list to matching owners. Click an owner's name in the *Name* column to open their full record. The *Add Owner* button at the bottom of the list opens the new-owner form.
+The list shows the registered owners one page at a time — 5, 10 or 20 per page (10 by default) — with the total count and buttons for the first, previous, next and last page under the table. Each row shows the owner as *Last name, First name*, then the address, city, telephone, and the names of their pets. Click the *Name* or *City* column title to sort by it; click again to reverse the order. Above the table is a search box: type the start of a last name (capital letters matter) and the list narrows as soon as you pause typing, or at once when you press Enter. The page you are on, its size, its order and the search are kept in the address bar, so a refresh, the Back button or a shared link show the same view. Click an owner's name to open their full record. The *Add Owner* button, left of the page buttons, opens the new-owner form.
 
 ### Creating a new owner
 
