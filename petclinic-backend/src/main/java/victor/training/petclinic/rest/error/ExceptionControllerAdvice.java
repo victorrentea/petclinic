@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
 import java.util.List;
@@ -79,6 +80,18 @@ public class ExceptionControllerAdvice {
                 "Validation failed for request. See 'errors' for details.", HttpStatus.BAD_REQUEST, request);
         pd.setProperty("errors", errors);
         return ResponseEntity.badRequest().body(pd);
+    }
+
+    /** A query parameter that does not convert, e.g. {@code sort=telephone} for an enum, or {@code page=abc}. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<ProblemDetail> handleMethodArgumentTypeMismatch(MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request) {
+        // The raw value goes to the client only: written to the log, a CR/LF in it would forge log lines.
+        String detail = "Unsupported value '" + ex.getValue() + "' for parameter '" + ex.getName() + "'";
+        log.warn("Unsupported value for parameter '{}'", ex.getName());
+        return ResponseEntity.badRequest()
+                .body(buildProblemDetail("Validation Error", detail, HttpStatus.BAD_REQUEST, request));
     }
 
     @ExceptionHandler(Exception.class)

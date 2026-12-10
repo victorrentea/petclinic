@@ -27,7 +27,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List owners */
+        /** List owners, one page at a time */
         get: operations["listOwners"];
         put?: never;
         /** Create an owner */
@@ -389,6 +389,31 @@ export interface components {
              * @example 6085551023
              */
             telephone: string;
+        };
+        /** @description One page of owners, with the totals of every owner matching the filter. */
+        OwnerPageDto: {
+            content: components["schemas"]["OwnerDto"][];
+            /**
+             * Format: int32
+             * @description 0-based page index
+             * @example 0
+             */
+            number: number;
+            /**
+             * Format: int32
+             * @example 10
+             */
+            size: number;
+            /**
+             * Format: int64
+             * @example 52
+             */
+            totalElements: number;
+            /**
+             * Format: int32
+             * @example 6
+             */
+            totalPages: number;
         };
         PetDto: {
             /**
@@ -904,7 +929,14 @@ export interface operations {
     listOwners: {
         parameters: {
             query?: {
+                /** @description Case-sensitive prefix of the last name */
                 lastName?: string;
+                /** @description 0-based page index */
+                page?: number;
+                /** @description Page size: 5, 10 or 20 */
+                size?: number;
+                sort?: "name" | "city";
+                dir?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -918,10 +950,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OwnerDto"][];
+                    "application/json": components["schemas"]["OwnerPageDto"];
                 };
             };
-            /** @description Bad Request */
+            /** @description Unsupported page, size, sort or dir */
             400: {
                 headers: {
                     [name: string]: unknown;
