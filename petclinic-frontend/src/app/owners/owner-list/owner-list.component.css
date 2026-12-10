@@ -77,3 +77,31 @@ display:none;
     align-items: flex-start;
   }
 }
+
+/* Material paints the sort arrow for a light surface; our header is dark with white text. */
+#ownersTable {
+  --mat-sort-arrow-color: currentColor;
+}
+
+/* Add Owner on the left of the paginator's own bar, not stranded under it. */
+.owners-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 16px;
+  background: var(--mat-paginator-container-background-color, #fff);
+}
+
+/* Fixed widths: with auto layout every page and every sort resized the columns under the cursor. */
+#ownersTable table {
+  table-layout: fixed;
+  width: 100%;
+}
+#ownersTable th:nth-child(1) { width: 22%; } /* Name */
+#ownersTable th:nth-child(2) { width: 26%; } /* Address */
+#ownersTable th:nth-child(3) { width: 16%; } /* City */
+#ownersTable th:nth-child(4) { width: 18%; } /* Telephone */
+#ownersTable th:nth-child(5) { width: 18%; } /* Pets */
+#ownersTable td {
+  overflow-wrap: anywhere;
+}

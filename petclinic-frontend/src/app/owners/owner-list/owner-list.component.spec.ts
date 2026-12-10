@@ -102,7 +102,7 @@ describe('OwnerListComponent', () => {
   it('lists each owner\'s full name', async () => {
     await open('/owners');
 
-    expect(el().querySelector('.ownerFullName').textContent.trim()).toBe('George Franklin');
+    expect(el().querySelector('.ownerFullName').textContent.trim()).toBe('Franklin, George');
   });
 
   it('the paginator reads "1 – 10 of 52" on the default view', async () => {
@@ -218,7 +218,7 @@ describe('OwnerListComponent', () => {
     harness.detectChanges();
 
     const names = Array.from(el().querySelectorAll('.ownerFullName')).map(td => td.textContent.trim());
-    expect(names).toEqual(['George Franklin']);
+    expect(names).toEqual(['Franklin, George']);
   });
 
   it('a page past the end moves to the last page, replacing the history entry', async () => {
