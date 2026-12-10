@@ -9,38 +9,40 @@
           <label class="col-sm-2 control-label">Last name </label>
           <div class="col-sm-10">
             <input class="form-control" size="30"
-              maxlength="80" id="lastName" name="lastName" [(ngModel)]="lastName" value=""/> <span class="help-inline"></span>
+              maxlength="80" id="lastName" name="lastName" [(ngModel)]="lastName"/> <span class="help-inline"></span>
           </div>
         </div>
       </div>
       <div class="form-group">
         <div class="col-sm-offset-2 col-sm-10">
-          <button type="submit" class="btn btn-default" (click)="searchByLastName(lastName)">Find
+          <button type="submit" class="btn btn-default" (click)="search()">Find
             Owner</button>
         </div>
       </div>
 
     </form>
 
-    <div *ngIf="!owners">No owners with LastName starting with "{{lastName}}"</div>
-    <div class="table-responsive" id="ownersTable"  *ngIf="owners">
-      <table class="table table-striped">
+    <div *ngIf="page?.totalElements === 0">No owners with last name starting with {{ query.lastName }}</div>
+    <div class="table-responsive" id="ownersTable" *ngIf="page?.totalElements > 0">
+      <table class="table table-striped"
+              matSort [matSortActive]="query.sort" [matSortDirection]="query.dir" matSortDisableClear
+              (matSortChange)="sortBy($event)">
         <thead>
         <tr>
-          <th>Name</th>
+          <th mat-sort-header="name" title="Sorted by last name, then first name">Name</th>
           <th>Address</th>
-          <th>City</th>
+          <th mat-sort-header="city">City</th>
           <th>Telephone</th>
           <th>Pets</th>
         </tr>
         </thead>
 
         <tbody>
-        <tr *ngFor="let owner of owners">
+        <tr *ngFor="let owner of page.content">
           <td class="ownerFullName"><a routerLink="/owners/{{owner.id}}" routerLinkActive="active"
             (click)="onSelect(owner)">{{ owner.firstName }} {{ owner.lastName }}</a></td>
           <td>{{ owner.address }}</td>
-          <td>{{ owner.city }}</td>
+          <td class="ownerCity">{{ owner.city }}</td>
           <td>{{ owner.telephone }}</td>
           <td>
         <tr *ngFor="let pet of owner.pets">
@@ -50,9 +52,12 @@
         </tr>
         </tbody>
       </table>
-      <div>
-        <button *ngIf="isOwnersDataReceived" class="btn btn-default" (click)="addOwner()">Add Owner</button>
-      </div>
+      <mat-paginator [length]="page.totalElements" [pageIndex]="query.page" [pageSize]="query.size"
+                      [pageSizeOptions]="pageSizeOptions" showFirstLastButtons
+                      aria-label="Owners pages" (page)="turnPage($event)"></mat-paginator>
+    </div>
+    <div>
+      <button *ngIf="page" class="btn btn-default" (click)="addOwner()">Add Owner</button>
     </div>
   </div>
 </div>

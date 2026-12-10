@@ -5,6 +5,7 @@ import { HttpResponse, provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpErrorHandler } from '../error.service';
 import { OwnerService } from './owner.service';
 import { Owner } from './owner';
+import { OwnerPage } from './owner-page';
 
 describe('OwnerService', () => {
   let httpTestingController: HttpTestingController;
@@ -44,14 +45,27 @@ describe('OwnerService', () => {
     httpTestingController.verify();
   });
 
-  it('should return expected owners (called once)', () => {
-    ownerService
-      .getOwners()
-      .subscribe((owners) => expect(owners).toEqual(expectedOwners), fail);
+  it('getOwnerPage sends exactly the five query params and returns the page', () => {
+    const page: OwnerPage = {content: expectedOwners, totalElements: 52, totalPages: 11, number: 2, size: 5};
 
-    const req = httpTestingController.expectOne(ownerService.entityUrl);
+    ownerService
+      .getOwnerPage({lastName: 'Dav', page: 2, size: 5, sort: 'city', dir: 'desc'})
+      .subscribe((received) => expect(received).toEqual(page), fail);
+
+    const req = httpTestingController.expectOne(r => r.url === ownerService.entityUrl);
     expect(req.request.method).toEqual('GET');
-    req.flush(expectedOwners);
+    expect(req.request.urlWithParams)
+      .toEqual(ownerService.entityUrl + '?lastName=Dav&page=2&size=5&sort=city&dir=desc');
+    req.flush(page);
+  });
+
+  it('getOwnerPage sends an empty lastName when no search was made', () => {
+    ownerService.getOwnerPage({lastName: '', page: 0, size: 10, sort: 'name', dir: 'asc'}).subscribe();
+
+    const req = httpTestingController.expectOne(r => r.url === ownerService.entityUrl);
+    expect(req.request.urlWithParams)
+      .toEqual(ownerService.entityUrl + '?lastName=&page=0&size=10&sort=name&dir=asc');
+    req.flush({content: [], totalElements: 0, totalPages: 0, number: 0, size: 10});
   });
 
   it('search the owner by id', () => {
@@ -125,17 +139,5 @@ describe('OwnerService', () => {
     expect(req.request.method).toEqual('DELETE');
     expect(req.request.body).toEqual(null);
     req.flush(null);
-  });
-
-  it('search owners by last name prefix', () => {
-    ownerService.searchOwners('Fr').subscribe((owners) => {
-      expect(owners).toEqual(expectedOwners);
-    });
-
-    const req = httpTestingController.expectOne(
-      ownerService.entityUrl + '?lastName=Fr'
-    );
-    expect(req.request.method).toEqual('GET');
-    req.flush(expectedOwners);
   });
 });

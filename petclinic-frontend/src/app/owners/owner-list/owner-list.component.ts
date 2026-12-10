@@ -1,9 +1,27 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, OnInit} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {ActivatedRoute, ParamMap, Params, Router} from '@angular/router';
+import {PageEvent} from '@angular/material/paginator';
+import {Sort} from '@angular/material/sort';
+import {map, switchMap, tap} from 'rxjs/operators';
 import {OwnerService} from '../owner.service';
 import {Owner} from '../owner';
-import {Router} from '@angular/router';
-import { finalize } from 'rxjs/operators';
-import {Subscription} from 'rxjs';
+import {OwnerPage, OwnerPageQuery} from '../owner-page';
+
+const PAGE_SIZES = [5, 10, 20];
+
+/** The URL is the only state: a missing or unknown value falls back to the server's default. */
+function toOwnerPageQuery(params: ParamMap): OwnerPageQuery {
+  const page = Number(params.get('page'));
+  const size = Number(params.get('size'));
+  return {
+    lastName: params.get('lastName') ?? '',
+    page: Number.isInteger(page) && page > 0 ? page : 0,
+    size: PAGE_SIZES.includes(size) ? size : 10,
+    sort: params.get('sort') === 'city' ? 'city' : 'name',
+    dir: params.get('dir') === 'desc' ? 'desc' : 'asc',
+  };
+}
 
 @Component({
   selector: 'app-owner-list',
@@ -13,25 +31,57 @@ import {Subscription} from 'rxjs';
   standalone: false
 })
 export class OwnerListComponent implements OnInit {
-  errorMessage: string;
-  lastName: string;
-  owners: Owner[];
-  listOfOwnersWithLastName: Owner[];
-  isOwnersDataReceived: boolean = false;
-  private load: Subscription;
+  readonly pageSizeOptions = PAGE_SIZES;
+  query: OwnerPageQuery;
+  lastName = '';
+  page: OwnerPage;
 
-  constructor(private router: Router, private ownerService: OwnerService) {
-
+  constructor(private router: Router,
+              private route: ActivatedRoute,
+              private ownerService: OwnerService,
+              private destroyRef: DestroyRef) {
   }
 
+  // switchMap drops the answer to a query the URL has already moved past.
   ngOnInit() {
-    this.load = this.ownerService.getOwners().pipe(
-      finalize(() => {
-        this.isOwnersDataReceived = true;
-      })
-    ).subscribe(
-      owners => this.owners = owners,
-      error => this.errorMessage = error as any);
+    this.route.queryParamMap.pipe(
+      map(toOwnerPageQuery),
+      tap(query => {
+        this.query = query;
+        this.lastName = query.lastName;
+      }),
+      switchMap(query => this.ownerService.getOwnerPage(query)),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(page => this.show(page));
+  }
+
+  private show(page: OwnerPage) {
+    const pastTheEnd = page.content.length === 0 && page.totalPages > 0 && this.query.page >= page.totalPages;
+    if (pastTheEnd) {
+      this.navigate({page: page.totalPages - 1}, true);
+    } else {
+      this.page = page;
+    }
+  }
+
+  search() {
+    this.navigate({lastName: this.lastName || null, page: 0});
+  }
+
+  sortBy(sort: Sort) {
+    this.navigate({sort: sort.active, dir: sort.direction, page: 0});
+  }
+
+  turnPage(event: PageEvent) {
+    if (event.pageSize !== this.query.size) {
+      this.navigate({size: event.pageSize, page: 0});
+    } else {
+      this.navigate({page: event.pageIndex});
+    }
+  }
+
+  private navigate(queryParams: Params, replaceUrl = false) {
+    this.router.navigate([], {relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl});
   }
 
   onSelect(owner: Owner) {
@@ -40,15 +90,5 @@ export class OwnerListComponent implements OnInit {
 
   addOwner() {
     this.router.navigate(['/owners/add']);
-  }
-
-  // Only the latest query may answer: a search sent while the initial load is still in
-  // flight would otherwise be overwritten by the full list when it lands afterwards.
-  searchByLastName(lastName: string) {
-    this.load?.unsubscribe();
-    const owners$ = lastName ? this.ownerService.searchOwners(lastName) : this.ownerService.getOwners();
-    this.load = owners$.subscribe(
-      owners => this.owners = owners,
-      () => this.owners = null);
   }
 }
