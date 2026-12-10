@@ -3,12 +3,14 @@ import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {ActivatedRoute, ParamMap, Params, Router} from '@angular/router';
 import {PageEvent} from '@angular/material/paginator';
 import {Sort} from '@angular/material/sort';
-import {map, switchMap, tap} from 'rxjs/operators';
+import {Subject} from 'rxjs';
+import {debounceTime, map, switchMap, tap} from 'rxjs/operators';
 import {OwnerService} from '../owner.service';
 import {Owner} from '../owner';
 import {OwnerPage, OwnerPageQuery} from '../owner-page';
 
 const PAGE_SIZES = [5, 10, 20];
+const TYPING_PAUSE_MS = 300;
 
 /** The URL is the only state: a missing or unknown value falls back to the server's default. */
 function toOwnerPageQuery(params: ParamMap): OwnerPageQuery {
@@ -35,6 +37,7 @@ export class OwnerListComponent implements OnInit {
   query: OwnerPageQuery;
   lastName = '';
   page: OwnerPage;
+  readonly typing = new Subject<string>();
 
   constructor(private router: Router,
               private route: ActivatedRoute,
@@ -53,6 +56,11 @@ export class OwnerListComponent implements OnInit {
       switchMap(query => this.ownerService.getOwnerPage(query)),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(page => this.show(page));
+
+    this.typing.pipe(
+      debounceTime(TYPING_PAUSE_MS),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => this.search());
   }
 
   private show(page: OwnerPage) {
@@ -64,8 +72,14 @@ export class OwnerListComponent implements OnInit {
     }
   }
 
+  // Typing, Enter and blur all land here; an unchanged text keeps the page the user is on.
+  // replaceUrl: Back should not replay every prefix typed on the way to a name.
   search() {
-    this.navigate({lastName: this.lastName || null, page: 0});
+    const lastName = this.lastName ?? '';
+    if (lastName === this.query.lastName) {
+      return;
+    }
+    this.navigate({lastName: lastName || null, page: 0}, true);
   }
 
   sortBy(sort: Sort) {

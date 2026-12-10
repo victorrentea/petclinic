@@ -1,4 +1,4 @@
-import {TestBed} from '@angular/core/testing';
+import {fakeAsync, flush, TestBed, tick} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 import {provideRouter, Router} from '@angular/router';
 import {RouterTestingHarness} from '@angular/router/testing';
@@ -65,6 +65,19 @@ describe('OwnerListComponent', () => {
       .find(th => th.textContent.trim() === text);
   }
 
+  function searchBox(): HTMLInputElement {
+    return el().querySelector('#lastName') as HTMLInputElement;
+  }
+
+  function type(text: string) {
+    searchBox().value = text;
+    searchBox().dispatchEvent(new Event('input'));
+  }
+
+  function pressEnter() {
+    el().querySelector('#search-owner-form').dispatchEvent(new Event('submit'));
+  }
+
   async function settle() {
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -113,13 +126,11 @@ describe('OwnerListComponent', () => {
   });
 
   describe('every action only navigates, and a new query goes back to page 0', () => {
-    it('a search', async () => {
+    it('a search, on Enter', async () => {
       await open('/owners?page=3&sort=city');
 
-      const input = el().querySelector('#lastName') as HTMLInputElement;
-      input.value = 'Dav';
-      input.dispatchEvent(new Event('input'));
-      (el().querySelector('#search-owner-form button[type=submit]') as HTMLElement).click();
+      type('Dav');
+      pressEnter();
       await settle();
 
       expect(urlParams()).toEqual({lastName: 'Dav', page: '0', sort: 'city'});
@@ -129,10 +140,8 @@ describe('OwnerListComponent', () => {
     it('a search for nothing drops lastName from the URL', async () => {
       await open('/owners?lastName=Dav&page=3');
 
-      const input = el().querySelector('#lastName') as HTMLInputElement;
-      input.value = '';
-      input.dispatchEvent(new Event('input'));
-      (el().querySelector('#search-owner-form button[type=submit]') as HTMLElement).click();
+      type('');
+      pressEnter();
       await settle();
 
       expect(urlParams()).toEqual({page: '0'});
@@ -185,6 +194,60 @@ describe('OwnerListComponent', () => {
     });
   });
 
+  describe('searching without a button', () => {
+    it('has no Find Owner button', async () => {
+      await open('/owners');
+
+      const buttons = Array.from(el().querySelectorAll('button')).map(b => b.textContent.trim());
+      expect(buttons).not.toContain('Find Owner');
+    });
+
+    it('typing searches once the user pauses for 300 ms', fakeAsync(() => {
+      harness.navigateByUrl('/owners?page=3');
+      flush();
+      harness.detectChanges();
+
+      type('Da');
+      tick(100);
+      type('Dav');
+      tick(299);
+      expect(urlParams().lastName).toBeUndefined();
+
+      tick(1);
+      flush();
+      expect(urlParams()).toEqual({lastName: 'Dav', page: '0'});
+    }));
+
+    it('leaving the box searches at once', async () => {
+      await open('/owners?page=3');
+
+      type('Dav');
+      searchBox().dispatchEvent(new Event('blur'));
+      await settle();
+
+      expect(urlParams()).toEqual({lastName: 'Dav', page: '0'});
+    });
+
+    it('leaving the box unchanged keeps the page', async () => {
+      await open('/owners?lastName=Dav&page=3');
+
+      searchBox().dispatchEvent(new Event('blur'));
+      await settle();
+
+      expect(urlParams()).toEqual({lastName: 'Dav', page: '3'});
+    });
+
+    it('a search does not add a Back step per typed prefix', async () => {
+      await open('/owners?page=3');
+      const navigate = spyOn(router, 'navigate').and.callThrough();
+
+      type('Dav');
+      pressEnter();
+      await settle();
+
+      expect(navigate.calls.mostRecent().args[1].replaceUrl).toBeTrue();
+    });
+  });
 
   it('only Name and City headers are sortable', async () => {
     await open('/owners');

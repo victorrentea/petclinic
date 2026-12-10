@@ -2,18 +2,14 @@
   <div class="container xd-container">
     <h2>Owners</h2>
 
-    <form method="get"
-          class="form-horizontal" id="search-owner-form">
+    <form class="form-horizontal" id="search-owner-form" (ngSubmit)="search()">
       <div class="form-group">
         <div class="control-group" id="lastNameGroup">
           <label for="lastName" class="sr-only">Last name</label>
           <div class="col-sm-6">
             <input class="form-control" size="30" placeholder="Last name"
-              maxlength="80" id="lastName" name="lastName" [(ngModel)]="lastName"/> <span class="help-inline"></span>
-          </div>
-          <div class="col-sm-2">
-            <button type="submit" class="btn btn-default btn-block" (click)="search()">Find
-              Owner</button>
+              maxlength="80" id="lastName" name="lastName" [(ngModel)]="lastName"
+              (ngModelChange)="typing.next($event)" (blur)="search()"/>
           </div>
         </div>
       </div>
