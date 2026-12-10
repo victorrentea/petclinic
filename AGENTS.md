@@ -168,7 +168,7 @@ Core entities and relationships:
 is paged and sorted server-side, and every sort/filter it offers is backed by an index.
 
 ## Core Values
-- Write non-trivial code using TDD
+- Write non-trivial code using ATDD/BDD
 - Keep comments concise, prefer explanatory variable/method names
 - Don't leave behind CYA comments when deleting or moving stuff
 - Always run tests after any complex refactoring
@@ -176,4 +176,6 @@ is paged and sorted server-side, and every sort/filter it offers is backed by an
 - Challenge my prompts - I love hearing I'm wrong! Be a thinking partener, not a sycophantic yes-man.
 - Before any git commit, make sure to update any drifted knowledge in AGENTS.md, keeping it under 200 lines: move details into separate docs that AGENTS.md links to (progressive disclosure)
 - An AI-made commit ends with `Co-Authored-By: <Model> (effort: <level>, context: <window>)`, e.g. `Co-Authored-By: Claude Opus 5.5 (effort: high, context: 1M)` — no `<noreply@anthropic.com>`
+- Code like Kent
+- Java lines stay within 120 characters
 
