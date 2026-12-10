@@ -21,6 +21,14 @@ githubCopilot:
 #     tasks:
 #       - Break tasks into chunks of max 2 hours
 
+rules:
+  proposal:
+    - "Audience is a non-technical business person: write ELI13 (explain like they are 13), plain words, short sentences"
+    - "No technical terms in the proposal: no JSON, API, endpoint, HTTP status, query parameter, database, index, collation, class, file or framework names. Describe what users see and do, and why it matters to the business"
+    - "Mark a breaking change by its effect on people or other systems, not by its technical shape"
+    - "Every technical detail (API contract, data shape, affected code, migrations, tests, breaking-change mechanics) goes in design.md, which engineers review in mob programming"
+    - "Capability ids stay as required by the schema, each followed by a plain-language description"
+
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
 # This is separate from artifact rules above.
