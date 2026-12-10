@@ -94,8 +94,9 @@ export class OwnerListComponent implements OnInit {
     }
   }
 
+  // Fire and forget: the queryParamMap stream, not this promise, reacts to the new URL.
   private navigate(queryParams: Params, replaceUrl = false) {
-    this.router.navigate([], {relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl});
+    void this.router.navigate([], {relativeTo: this.route, queryParams, queryParamsHandling: 'merge', replaceUrl});
   }
 
   onSelect(owner: Owner) {
