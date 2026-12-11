@@ -24,7 +24,7 @@ jobs:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           # On pull_request events, head_ref is the PR's source branch.
           # On push events, ref_name is the pushed branch (main or a feature branch).
