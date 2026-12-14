@@ -17,7 +17,7 @@ jobs:
   layout:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Assert the Windows checkout is a real file, not a symlink stub
         shell: bash
