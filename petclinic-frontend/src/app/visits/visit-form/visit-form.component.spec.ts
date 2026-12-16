@@ -4,15 +4,18 @@ import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatMomentDateModule} from '@angular/material-moment-adapter';
 import {VisitFormComponent} from './visit-form.component';
 import {Visit} from '../visit';
+import {Vet} from '../../vets/vet';
+import {DesignSystemModule} from '../../design-system/design-system.module';
 
 describe('VisitFormComponent', () => {
   let fixture: ComponentFixture<VisitFormComponent>;
   let component: VisitFormComponent;
+  const vets = [{id: 2, firstName: 'Helen', lastName: 'Leary', specialties: []}] as Vet[];
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [VisitFormComponent],
-      imports: [FormsModule, MatDatepickerModule, MatMomentDateModule]
+      imports: [FormsModule, MatDatepickerModule, MatMomentDateModule, DesignSystemModule]
     }).compileComponents();
   }));
 
@@ -21,12 +24,19 @@ describe('VisitFormComponent', () => {
     component = fixture.componentInstance;
     component.visit = {description: 'rabies shot'} as Visit;
     component.submitLabel = 'Add Visit';
+    component.vets = vets;
+    component.ngOnChanges();
     fixture.detectChanges();
   });
 
   function button(label: string): HTMLButtonElement {
     const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
     return buttons.find(b => b.textContent.trim() === label);
+  }
+
+  function vetChoices(): string[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('#vet option'))
+      .map((option: HTMLOptionElement) => option.textContent.trim());
   }
 
   it('labels its submit button as told', () => {
@@ -51,4 +61,18 @@ describe('VisitFormComponent', () => {
       expect(submitted.description).toBe('rabies shot');
     });
   }));
+
+  it('picks the vet with the design-system combo, offering none', () => {
+    expect(fixture.nativeElement.querySelector('app-combo')).toBeTruthy();
+    expect(vetChoices()).toEqual(['-- none --', 'Helen Leary']);
+  });
+
+  it('picks the vet with a plain select when told to, offering none', () => {
+    component.plainVetSelect = true;
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-combo')).toBeNull();
+    expect(fixture.nativeElement.querySelector('select#vet')).toBeTruthy();
+    expect(vetChoices()).toEqual(['-- none --', 'Helen Leary']);
+  });
 });

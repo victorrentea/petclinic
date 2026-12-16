@@ -25,6 +25,20 @@
       </div>
     </div>
 
+    <div class="form-group">
+      <label class="col-sm-2 control-label" for="vet">Vet</label>
+      <div class="col-sm-10">
+        <select *ngIf="plainVetSelect; else vetCombo" id="vet" name="vetId" class="form-control" [(ngModel)]="visit.vetId">
+          <option [ngValue]="null">-- none --</option>
+          <option *ngFor="let vet of vetOptions" [ngValue]="vet.id">{{ vet.name }}</option>
+        </select>
+        <ng-template #vetCombo>
+          <app-combo inputId="vet" name="vetId" [(ngModel)]="visit.vetId" [options]="vetOptions" valueKey="id"
+            placeholder="-- none --"></app-combo>
+        </ng-template>
+      </div>
+    </div>
+
   </div>
   <div class="form-group">
     <div class="col-sm-offset-2 col-sm-10">

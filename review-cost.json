@@ -1,0 +1,157 @@
+{
+  "schema": "review-cost/1",
+  "harness": "claude-code",
+  "recordedAt": "2026-12-02T21:06:43+00:00",
+  "base": "878150a5bdee39b6da3b1ad649e2938933beeba3",
+  "implementation": "31767aa1d9f2c7348f0f2aa5e763759180e71c88",
+  "rounds": [
+    "2026-12-02T21:06:43+00:00"
+  ],
+  "aicUsd": 0.01,
+  "components": [
+    {
+      "key": "implementation",
+      "label": "implementation",
+      "measured": true,
+      "reason": null,
+      "source": "recorded",
+      "window": [
+        "2026-12-02T20:00:17+00:00",
+        "2026-12-02T21:00:15+00:00"
+      ],
+      "harnesses": [
+        "claude-code"
+      ],
+      "entries": [
+        {
+          "harness": "claude-code",
+          "session": "24f31849-2321-4251-85cb-b55478d4c914",
+          "what": "the implementing session, fork \u2192 prepare",
+          "window": [
+            "2026-12-02T20:00:17+00:00",
+            "2026-12-02T21:00:15+00:00"
+          ],
+          "tokens": 11032785,
+          "models": {
+            "Opus 5.5": 11032785
+          },
+          "usd": 4.7744,
+          "aic": null,
+          "calls": 74,
+          "modelSeconds": 405.1,
+          "efforts": {
+            "Opus 5.5": {
+              "high": 74
+            }
+          },
+          "peakContext": {
+            "Opus 5.5": 219105
+          }
+        }
+      ],
+      "tokens": 11032785,
+      "usd": 4.7744,
+      "aic": null,
+      "modelSeconds": 405.1
+    },
+    {
+      "key": "review",
+      "label": "review",
+      "measured": true,
+      "reason": null,
+      "source": "recorded",
+      "window": [
+        "2026-12-02T21:00:15+00:00",
+        "2026-12-02T21:03:55+00:00"
+      ],
+      "harnesses": [
+        "claude-code"
+      ],
+      "entries": [
+        {
+          "harness": "claude-code",
+          "session": "24f31849-2321-4251-85cb-b55478d4c914",
+          "what": "the reviewers and their brief",
+          "window": [
+            "2026-12-02T21:00:15+00:00",
+            "2026-12-02T21:03:55+00:00"
+          ],
+          "tokens": 6509133,
+          "models": {
+            "Opus 5.5": 4174893,
+            "Fable 5.2": 2334240
+          },
+          "usd": 12.4383,
+          "aic": null,
+          "calls": 49,
+          "modelSeconds": 216.8,
+          "subagentModels": [
+            "Fable 5.2"
+          ],
+          "efforts": {
+            "Opus 5.5": {
+              "high": 18
+            },
+            "Fable 5.2": {
+              "high": 31
+            }
+          },
+          "peakContext": {
+            "Opus 5.5": 242576,
+            "Fable 5.2": 124537
+          },
+          "subagents": 4
+        }
+      ],
+      "tokens": 6509133,
+      "usd": 12.4383,
+      "aic": null,
+      "modelSeconds": 216.8
+    },
+    {
+      "key": "autofix",
+      "label": "auto-fixes",
+      "measured": true,
+      "reason": null,
+      "source": "recorded",
+      "window": [
+        "2026-12-02T21:03:55+00:00",
+        "2026-12-02T21:06:43+00:00"
+      ],
+      "harnesses": [
+        "claude-code"
+      ],
+      "entries": [
+        {
+          "harness": "claude-code",
+          "session": "24f31849-2321-4251-85cb-b55478d4c914",
+          "what": "deciding and fixing",
+          "window": [
+            "2026-12-02T21:03:55+00:00",
+            "2026-12-02T21:06:42+00:00"
+          ],
+          "tokens": 1728149,
+          "models": {
+            "Opus 5.5": 1728149
+          },
+          "usd": 0.4996,
+          "aic": null,
+          "calls": 7,
+          "modelSeconds": 40.2,
+          "efforts": {
+            "Opus 5.5": {
+              "high": 8
+            }
+          },
+          "peakContext": {
+            "Opus 5.5": 249940
+          }
+        }
+      ],
+      "tokens": 1728149,
+      "usd": 0.4996,
+      "aic": null,
+      "modelSeconds": 40.2
+    }
+  ]
+}

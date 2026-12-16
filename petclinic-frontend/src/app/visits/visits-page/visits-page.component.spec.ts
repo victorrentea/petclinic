@@ -8,6 +8,7 @@ import {By} from '@angular/platform-browser';
 import {VisitsPageComponent} from './visits-page.component';
 import {VisitService} from '../visit.service';
 import {Visit} from '../visit';
+import {VisitVetComponent} from '../visit-vet/visit-vet.component';
 
 class VisitServiceStub {
   getVisits(): Observable<Visit[]> {
@@ -24,6 +25,7 @@ describe('VisitsPageComponent', () => {
     {
       id: 1, date: '2024-01-15', description: 'rabies shot', pet: null as any,
       petId: 7, petName: 'Leo', ownerId: 1, ownerFirstName: 'George', ownerLastName: 'Franklin',
+      vetId: 2, vetFirstName: 'Helen', vetLastName: 'Leary',
     },
     {
       id: 2, date: '2025-06-04', description: 'checkup', pet: null as any,
@@ -37,7 +39,7 @@ describe('VisitsPageComponent', () => {
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [VisitsPageComponent],
+      declarations: [VisitsPageComponent, VisitVetComponent],
       schemas: [NO_ERRORS_SCHEMA],
       imports: [CommonModule, RouterTestingModule],
       providers: [{provide: VisitService, useClass: VisitServiceStub}],
@@ -82,6 +84,18 @@ describe('VisitsPageComponent', () => {
       expect(links.length).toBe(visits.length);
       expect(links[0].attributes['ng-reflect-router-link'] || links[0].nativeElement.getAttribute('href'))
         .toContain('/owners/');
+    });
+  }));
+
+  it('shows the vet of each visit, and "none" for a visit without one', waitForAsync(() => {
+    spyOn(visitService, 'getVisits').and.returnValue(of(visits));
+    fixture.detectChanges();
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      const vetCells = fixture.debugElement.queryAll(By.css('td.visit-vet'))
+        .map(cell => cell.nativeElement.textContent.trim());
+      // sorted by date descending: checkup (no vet), rabies shot (Helen Leary), spayed (no vet)
+      expect(vetCells).toEqual(['none', 'Helen Leary', 'none']);
     });
   }));
 });
