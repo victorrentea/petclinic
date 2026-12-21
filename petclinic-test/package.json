@@ -37,5 +37,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.2",
     "wait-on": "^9.0.4"
+  },
+  "overrides": {
+    "semver": "7.8.6"
   }
 }
