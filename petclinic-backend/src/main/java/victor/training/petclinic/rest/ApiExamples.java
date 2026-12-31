@@ -50,7 +50,8 @@ public final class ApiExamples {
 
     public static final String VISITS = """
             [
-              { "id": 1, "date": "2013-01-01", "description": "rabies shot", "petId": 7 },
+              { "id": 1, "date": "2013-01-01", "description": "rabies shot", "petId": 7,
+                "vetId": 2, "vetFirstName": "Helen", "vetLastName": "Leary" },
               { "id": 2, "date": "2013-01-02", "description": "annual checkup", "petId": 8 }
             ]""";
 

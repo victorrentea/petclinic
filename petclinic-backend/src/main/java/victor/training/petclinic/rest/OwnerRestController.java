@@ -3,6 +3,8 @@ package victor.training.petclinic.rest;
 import java.net.URI;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import victor.training.petclinic.mapper.OwnerMapper;
 import victor.training.petclinic.mapper.PetMapper;
@@ -14,6 +16,7 @@ import victor.training.petclinic.notification.NotificationSender;
 import victor.training.petclinic.repository.OwnerRepository;
 import victor.training.petclinic.repository.PetRepository;
 import victor.training.petclinic.repository.PetTypeRepository;
+import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.OwnerDto;
 import victor.training.petclinic.rest.dto.OwnerFieldsDto;
@@ -47,11 +50,13 @@ import jakarta.transaction.Transactional;
 @RequestMapping("/api/owners")
 @PreAuthorize("hasRole(@roles.OWNER_ADMIN)")
 public class OwnerRestController {
+    private static final Logger log = LoggerFactory.getLogger(OwnerRestController.class);
 
     private final OwnerRepository ownerRepository;
     private final PetRepository petRepository;
     private final VisitRepository visitRepository;
     private final PetTypeRepository petTypeRepository;
+    private final VetRepository vetRepository;
 
     private final OwnerMapper ownerMapper;
 
@@ -66,6 +71,7 @@ public class OwnerRestController {
             PetRepository petRepository,
             VisitRepository visitRepository,
             PetTypeRepository petTypeRepository,
+            VetRepository vetRepository,
             OwnerMapper ownerMapper,
             PetMapper petMapper,
             VisitMapper visitMapper,
@@ -74,6 +80,7 @@ public class OwnerRestController {
         this.petRepository = petRepository;
         this.visitRepository = visitRepository;
         this.petTypeRepository = petTypeRepository;
+        this.vetRepository = vetRepository;
         this.ownerMapper = ownerMapper;
         this.petMapper = petMapper;
         this.visitMapper = visitMapper;
@@ -185,16 +192,18 @@ public class OwnerRestController {
         Pet pet = new Pet();
         pet.setId(petId);
         visit.setPet(pet);
+        visit.setVet(vetRepository.findNullable(visitFieldsDto.getVetId()));
         visitRepository.save(visit);
-        notifyOwner(ownerId, petId, visit);
+        Owner owner = ownerRepository.findById(ownerId).orElseThrow();
+        log.info("Visit {} booked, SMS to {}", visit.getId(), owner.getTelephone());
+        notifyOwner(owner, petId, visit);
         return visit.getId();
     }
 
     // After the insert, never before: a booking that could not be saved is a text nobody
     // should have received. The owner is loaded here, not in notification-service — which
     // then needs no copy of our database.
-    private void notifyOwner(int ownerId, int petId, Visit visit) {
-        Owner owner = ownerRepository.findById(ownerId).orElseThrow();
+    private void notifyOwner(Owner owner, int petId, Visit visit) {
         String petName = owner.getPetById(petId).map(Pet::getName).orElse("your pet");
         notificationSender.visitBooked(owner.getTelephone(), petName, visit.getDate());
     }

@@ -7,11 +7,13 @@ import {VisitService} from './visit.service';
 import {VisitAddComponent} from './visit-add/visit-add.component';
 import {VisitsPageComponent} from './visits-page/visits-page.component';
 import {VisitFormComponent} from './visit-form/visit-form.component';
+import {VisitVetComponent} from './visit-vet/visit-vet.component';
 import {FormsModule} from '@angular/forms';
 import {PetsRoutingModule} from '../pets/pets-routing.module';
 import {MatMomentDateModule, MomentDateAdapter} from '@angular/material-moment-adapter';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import {DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE} from '@angular/material/core';
+import {DesignSystemModule} from '../design-system/design-system.module';
 
 export const MY_DATE_FORMATS = {
   parse: {
@@ -31,6 +33,7 @@ export const MY_DATE_FORMATS = {
     FormsModule,
     MatDatepickerModule,
     MatMomentDateModule,
+    DesignSystemModule,
     VisitsRoutingModule,
     PetsRoutingModule
   ],
@@ -39,7 +42,8 @@ export const MY_DATE_FORMATS = {
     VisitEditComponent,
     VisitAddComponent,
     VisitsPageComponent,
-    VisitFormComponent
+    VisitFormComponent,
+    VisitVetComponent
   ],
   exports: [
     VisitListComponent,

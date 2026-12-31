@@ -563,6 +563,16 @@ export interface components {
             petId: number;
             /** @description Name of the pet (server-populated). */
             readonly petName?: string;
+            /** @description First name of the vet (server-populated). */
+            readonly vetFirstName?: string;
+            /**
+             * Format: int32
+             * @description The ID of the vet who attended the visit; null for none.
+             * @example 1
+             */
+            vetId?: number;
+            /** @description Last name of the vet (server-populated). */
+            readonly vetLastName?: string;
         };
         VisitFieldsDto: {
             /**
@@ -576,6 +586,12 @@ export interface components {
              * @example rabies shot
              */
             description: string;
+            /**
+             * Format: int32
+             * @description The ID of the vet who attended the visit; null for none.
+             * @example 1
+             */
+            vetId?: number;
         };
     };
     responses: never;

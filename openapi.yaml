@@ -1412,6 +1412,9 @@ paths:
                     date: 2013-01-01
                     description: rabies shot
                     petId: 7
+                    vetId: 2
+                    vetFirstName: Helen
+                    vetLastName: Leary
                   - id: 2
                     date: 2013-01-02
                     description: annual checkup
@@ -1936,6 +1939,19 @@ components:
           type: string
           description: Name of the pet (server-populated).
           readOnly: true
+        vetFirstName:
+          type: string
+          description: First name of the vet (server-populated).
+          readOnly: true
+        vetId:
+          type: integer
+          format: int32
+          description: The ID of the vet who attended the visit; null for none.
+          example: 1
+        vetLastName:
+          type: string
+          description: Last name of the vet (server-populated).
+          readOnly: true
       required:
       - description
       - id
@@ -1954,5 +1970,10 @@ components:
           example: rabies shot
           maxLength: 255
           minLength: 1
+        vetId:
+          type: integer
+          format: int32
+          description: The ID of the vet who attended the visit; null for none.
+          example: 1
       required:
       - description

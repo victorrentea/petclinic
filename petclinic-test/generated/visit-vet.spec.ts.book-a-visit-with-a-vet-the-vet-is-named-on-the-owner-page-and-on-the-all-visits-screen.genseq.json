@@ -1,0 +1,346 @@
+{
+  "version": 3,
+  "details": {
+    "0x8aana": {
+      "title": "select owners",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT o1_0.id, o1_0.address, o1_0.city, o1_0.first_name, o1_0.last_name, o1_0.telephone\nFROM owners o1_0\nWHERE o1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT o1_0.id, o1_0.address, o1_0.city, o1_0.first_name, o1_0.last_name, o1_0.telephone\nFROM owners o1_0\nWHERE o1_0.id=1"
+          }
+        }
+      ]
+    },
+    "18567ho": {
+      "title": "select pets",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT p1_0.owner_id, p1_0.id, p1_0.birth_date, p1_0.name, t1_0.id, t1_0.name\nFROM pets p1_0\nLEFT JOIN types t1_0\nON t1_0.id=p1_0.type_id\nWHERE p1_0.owner_id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT p1_0.owner_id, p1_0.id, p1_0.birth_date, p1_0.name, t1_0.id, t1_0.name\nFROM pets p1_0\nLEFT JOIN types t1_0\nON t1_0.id=p1_0.type_id\nWHERE p1_0.owner_id=1"
+          }
+        }
+      ]
+    },
+    "1bi9192": {
+      "title": "select visits",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT v1_0.pet_id, v1_0.id, v1_0.visit_date, v1_0.description, v1_0.visit_time, v1_0.vet_id\nFROM visits v1_0\nWHERE v1_0.pet_id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT v1_0.pet_id, v1_0.id, v1_0.visit_date, v1_0.description, v1_0.visit_time, v1_0.vet_id\nFROM visits v1_0\nWHERE v1_0.pet_id=1"
+          }
+        }
+      ]
+    },
+    "1ydu5hk": {
+      "title": "Browser → Backend: GET /api/owners/{ownerId}",
+      "steps": [
+        {
+          "label": "request",
+          "text": "GET http://127.0.0.1:52450/api/owners/1\nAccept: application/json, text/plain, */*"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:52450/api/owners/1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*"
+        }
+      }
+    },
+    "1bhasc1": {
+      "title": "Backend → Browser: 200",
+      "steps": [
+        {
+          "label": "response body",
+          "text": "{\n  \"firstName\": \"Kevin\",\n  \"lastName\": \"McCallister\",\n  \"address\": \"671 Lincoln Boulevard\",\n  \"city\": \"Winnetka\",\n  \"telephone\": \"8474461990\",\n  \"id\": 1,\n  \"pets\": [\n    {\n      \"name\": \"Axel\",\n      \"birthDate\": \"2018-12-24\",\n      \"type\": {\n        \"name\": \"hamster\",\n        \"id\": 6\n      },\n      \"id\": 1,\n      \"ownerId\": 1,\n      \"visits\": [\n        {\n          \"date\": \"2025-12-27\",\n          \"description\": \"ate the Christmas tinsel; kept under observation\",\n          \"id\": 1,\n          \"petId\": 1,\n          \"petName\": \"Axel\",\n          \"ownerId\": 1,\n          \"ownerFirstName\": \"Kevin\",\n          \"ownerLastName\": \"McCallister\",\n          \"vetId\": null,\n          \"vetFirstName\": null,\n          \"vetLastName\": null\n        }\n      ]\n    }\n  ]\n}"
+        }
+      ]
+    },
+    "0p6yxbc": {
+      "title": "SELECT DISTINCT v FROM Vet v LEFT JOIN FETCH v.specialties",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT distinct v1_0.id, v1_0.first_name, v1_0.last_name, s1_0.vet_id, s1_1.id, s1_1.description, s1_1.name\nFROM vets v1_0\nLEFT JOIN vet_specialties s1_0\nON v1_0.id=s1_0.vet_id\nLEFT JOIN specialties s1_1\nON s1_1.id=s1_0.specialty_id"
+        }
+      ]
+    },
+    "0ismtl3": {
+      "title": "Browser → Backend: GET /api/vets",
+      "steps": [
+        {
+          "label": "request",
+          "text": "GET http://127.0.0.1:52450/api/vets\nAccept: application/json, text/plain, */*"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:52450/api/vets",
+        "headers": {
+          "Accept": "application/json, text/plain, */*"
+        }
+      }
+    },
+    "1nmg2oo": {
+      "title": "Backend → Browser: 200",
+      "steps": [
+        {
+          "label": "response body",
+          "text": "[\n  {\n    \"firstName\": \"Rafael\",\n    \"lastName\": \"Ortega\",\n    \"specialties\": [\n      {\n        \"id\": 2,\n        \"name\": \"surgery\",\n        \"description\": \"skin rash, itching, lump, growth, mass, wound, open wound, cut, laceration, abscess, swelling under the skin, bite wound, non-healing sore.\"\n      }\n    ],\n    \"id\": 4\n  },\n  {\n    \"firstName\": \"James\",\n    \"lastName\": \"Carter\",\n    \"specialties\": [],\n    \"id\": 1\n  },\n  {\n    \"firstName\": \"Helen\",\n    \"lastName\": \"Leary\",\n    \"specialties\": [\n      {\n        \"id\": 1,\n        \"name\": \"radiology\",\n        \"description\": \"limping, limp, broken bone, fracture, suspected fracture, swollen leg, can't bear weight, holding up a paw, joint pain after a fall, suspected internal injury, ingested a foreign object.\"\n      }\n    ],\n    \"id\": 2\n  },\n  {\n    \"firstName\": \"Linda\",\n    \"lastName\": \"Douglas\",\n    \"specialties\": [\n      {\n        \"id\": 3,\n        \"name\": \"dentistry\",\n        \"description\": \"bad breath, tooth pain, bleeding gums, difficulty eating, dropping food, drooling, broken tooth, loose tooth, pawing at the mouth, reluctance to chew.\"\n      },\n      {\n        \"id\": 2,\n        \"name\": \"surgery\",\n        \"description\": \"skin rash, itching, lump, growth, mass, wound, open wound, cut, laceration, abscess, swelling under the skin, bite wound, non-healing sore.\"\n      }\n    ],\n    \"id\": 3\n  },\n  {\n    \"firstName\": \"Sharon\",\n    \"lastName\": \"Jenkins\",\n    \"specialties\": [],\n    \"id\": 6\n  },\n  {\n    \"firstName\": \"Henry\",\n    \"lastName\": \"Stevens\",\n    \"specialties\": [\n      {\n        \"id\": 1,\n        \"name\": \"radiology\",\n        \"description\": \"limping, limp, broken bone, fracture, suspected fracture, swollen leg, can't bear weight, holding up a paw, joint pain after a fall, suspected internal injury, ingested a foreign object.\"\n      }\n    ],\n    \"id\": 5\n  }\n]"
+        }
+      ]
+    },
+    "0y7w2ps": {
+      "title": "select pets",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT p1_0.id, p1_0.birth_date, p1_0.name, o1_0.id, o1_0.address, o1_0.city, o1_0.first_name, o1_0.last_name, o1_0.telephone, t1_0.id, t1_0.name\nFROM pets p1_0\nLEFT JOIN owners o1_0\nON o1_0.id=p1_0.owner_id\nLEFT JOIN types t1_0\nON t1_0.id=p1_0.type_id\nWHERE p1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT p1_0.id, p1_0.birth_date, p1_0.name, o1_0.id, o1_0.address, o1_0.city, o1_0.first_name, o1_0.last_name, o1_0.telephone, t1_0.id, t1_0.name\nFROM pets p1_0\nLEFT JOIN owners o1_0\nON o1_0.id=p1_0.owner_id\nLEFT JOIN types t1_0\nON t1_0.id=p1_0.type_id\nWHERE p1_0.id=1"
+          }
+        }
+      ]
+    },
+    "0qbkfoo": {
+      "title": "Browser → Backend: GET /api/pets/{petId}",
+      "steps": [
+        {
+          "label": "request",
+          "text": "GET http://127.0.0.1:52450/api/pets/1\nAccept: application/json, text/plain, */*"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:52450/api/pets/1",
+        "headers": {
+          "Accept": "application/json, text/plain, */*"
+        }
+      }
+    },
+    "0n1gsl8": {
+      "title": "Backend → Browser: 200",
+      "steps": [
+        {
+          "label": "response body",
+          "text": "{\n  \"name\": \"Axel\",\n  \"birthDate\": \"2018-12-24\",\n  \"type\": {\n    \"name\": \"hamster\",\n    \"id\": 6\n  },\n  \"id\": 1,\n  \"ownerId\": 1,\n  \"visits\": [\n    {\n      \"date\": \"2025-12-27\",\n      \"description\": \"ate the Christmas tinsel; kept under observation\",\n      \"id\": 1,\n      \"petId\": 1,\n      \"petName\": \"Axel\",\n      \"ownerId\": 1,\n      \"ownerFirstName\": \"Kevin\",\n      \"ownerLastName\": \"McCallister\",\n      \"vetId\": null,\n      \"vetFirstName\": null,\n      \"vetLastName\": null\n    }\n  ]\n}"
+        }
+      ]
+    },
+    "0lzfk60": {
+      "title": "SELECT v FROM Vet v LEFT JOIN FETCH v.specialties WHERE v.id = :id",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT v1_0.id, v1_0.first_name, v1_0.last_name, s1_0.vet_id, s1_1.id, s1_1.description, s1_1.name\nFROM vets v1_0\nLEFT JOIN vet_specialties s1_0\nON v1_0.id=s1_0.vet_id\nLEFT JOIN specialties s1_1\nON s1_1.id=s1_0.specialty_id\nWHERE v1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT v1_0.id, v1_0.first_name, v1_0.last_name, s1_0.vet_id, s1_1.id, s1_1.description, s1_1.name\nFROM vets v1_0\nLEFT JOIN vet_specialties s1_0\nON v1_0.id=s1_0.vet_id\nLEFT JOIN specialties s1_1\nON s1_1.id=s1_0.specialty_id\nWHERE v1_0.id=1"
+          }
+        }
+      ]
+    },
+    "0t32ix4": {
+      "title": "insert for victor.training.petclinic.domain.Visit",
+      "steps": [
+        {
+          "label": "",
+          "text": "INSERT INTO visits (visit_date, description, pet_id, visit_time, vet_id)\nVALUES (?, ?, ?, ?, ?)",
+          "alternate": {
+            "label": "",
+            "text": "INSERT INTO visits (visit_date, description, pet_id, visit_time, vet_id)\nVALUES ('2026-05-12', 'Annual check-up 1796423144517', 1, 1, ?)"
+          }
+        }
+      ]
+    },
+    "00gfug0": {
+      "title": "Backend → NotificationService: POST /api/notifications/visit-booked",
+      "steps": [
+        {
+          "label": "request",
+          "text": "POST http://notification:8090/api/notifications/visit-booked\n\n{\n  \"ownerPhone\": \"+18474461990\",\n  \"petName\": \"Axel\",\n  \"visitDate\": \"2026-05-12\"\n}"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "http://notification:8090/api/notifications/visit-booked",
+        "body": "{\"ownerPhone\":\"+18474461990\",\"petName\":\"Axel\",\"visitDate\":\"2026-05-12\"}"
+      }
+    },
+    "05mqbjl": {
+      "title": "Browser → Backend: POST /api/owners/{ownerId}/pets/{petId}/visits",
+      "steps": [
+        {
+          "label": "request",
+          "text": "POST http://127.0.0.1:52450/api/owners/1/pets/1/visits\nAccept: application/json, text/plain, */*\nContent-Type: application/json\n\n{\n  \"date\": \"2026-05-12\",\n  \"description\": \"Annual check-up 1796423144517\",\n  \"id\": null,\n  \"pet\": {\n    \"name\": \"Axel\",\n    \"birthDate\": \"2018-12-24\",\n    \"type\": {\n      \"name\": \"hamster\",\n      \"id\": 6\n    },\n    \"id\": 1,\n    \"ownerId\": 1,\n    \"visits\": [\n      {\n        \"date\": \"2025-12-27\",\n        \"description\": \"ate the Christmas tinsel; kept under observation\",\n        \"id\": 1,\n        \"petId\": 1,\n        \"petName\": \"Axel\",\n        \"ownerId\": 1,\n        \"ownerFirstName\": \"Kevin\",\n        \"ownerLastName\": \"McCallister\",\n        \"vetId\": null,\n        \"vetFirstName\": null,\n        \"vetLastName\": null\n      }\n    ]\n  },\n  \"vetId\": 1\n}"
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "http://127.0.0.1:52450/api/owners/1/pets/1/visits",
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "Content-Type": "application/json"
+        },
+        "body": "{\"date\":\"2026-05-12\",\"description\":\"Annual check-up 1796423144517\",\"id\":null,\"pet\":{\"name\":\"Axel\",\"birthDate\":\"2018-12-24\",\"type\":{\"name\":\"hamster\",\"id\":6},\"id\":1,\"ownerId\":1,\"visits\":[{\"date\":\"2025-12-27\",\"description\":\"ate the Christmas tinsel; kept under observation\",\"id\":1,\"petId\":1,\"petName\":\"Axel\",\"ownerId\":1,\"ownerFirstName\":\"Kevin\",\"ownerLastName\":\"McCallister\",\"vetId\":null,\"vetFirstName\":null,\"vetLastName\":null}]},\"vetId\":1}"
+      }
+    },
+    "17riy22": {
+      "title": "select vets",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT v1_0.id, v1_0.first_name, v1_0.last_name\nFROM vets v1_0\nWHERE v1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT v1_0.id, v1_0.first_name, v1_0.last_name\nFROM vets v1_0\nWHERE v1_0.id=1"
+          }
+        }
+      ]
+    },
+    "0lsotrg": {
+      "title": "Backend → Browser: 200",
+      "steps": [
+        {
+          "label": "response body",
+          "text": "{\n  \"firstName\": \"Kevin\",\n  \"lastName\": \"McCallister\",\n  \"address\": \"671 Lincoln Boulevard\",\n  \"city\": \"Winnetka\",\n  \"telephone\": \"8474461990\",\n  \"id\": 1,\n  \"pets\": [\n    {\n      \"name\": \"Axel\",\n      \"birthDate\": \"2018-12-24\",\n      \"type\": {\n        \"name\": \"hamster\",\n        \"id\": 6\n      },\n      \"id\": 1,\n      \"ownerId\": 1,\n      \"visits\": [\n        {\n          \"date\": \"2026-05-12\",\n          \"description\": \"Annual check-up 1796423144517\",\n          \"id\": 29,\n          \"petId\": 1,\n          \"petName\": \"Axel\",\n          \"ownerId\": 1,\n          \"ownerFirstName\": \"Kevin\",\n          \"ownerLastName\": \"McCallister\",\n          \"vetId\": 1,\n          \"vetFirstName\": \"James\",\n          \"vetLastName\": \"Carter\"\n        },\n        {\n          \"date\": \"2025-12-27\",\n          \"description\": \"ate the Christmas tinsel; kept under observation\",\n          \"id\": 1,\n          \"petId\": 1,\n          \"petName\": \"Axel\",\n          \"ownerId\": 1,\n          \"ownerFirstName\": \"Kevin\",\n          \"ownerLastName\": \"McCallister\",\n          \"vetId\": null,\n          \"vetFirstName\": null,\n          \"vetLastName\": null\n        }\n      ]\n    }\n  ]\n}"
+        }
+      ]
+    },
+    "1my8o77": {
+      "title": "SELECT v FROM Visit v JOIN FETCH v.pet p JOIN FETCH p.owner ORDER BY …",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT v1_0.id, v1_0.visit_date, v1_0.description, p1_0.id, p1_0.birth_date, p1_0.name, o1_0.id, o1_0.address, o1_0.city, o1_0.first_name, o1_0.last_name, o1_0.telephone, p1_0.type_id, v1_0.visit_time, v1_0.vet_id\nFROM visits v1_0\nJOIN pets p1_0\nON p1_0.id=v1_0.pet_id\nJOIN owners o1_0\nON o1_0.id=p1_0.owner_id\nORDER BY v1_0.visit_date"
+        }
+      ]
+    },
+    "0xm9qzg": {
+      "title": "VisitRepository.findAllWithPetAndOwner",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=1"
+          }
+        }
+      ]
+    },
+    "0g8ptx2": {
+      "title": "VisitRepository.findAllWithPetAndOwner",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=3"
+          }
+        }
+      ]
+    },
+    "070fg5f": {
+      "title": "VisitRepository.findAllWithPetAndOwner",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=2"
+          }
+        }
+      ]
+    },
+    "0cvbten": {
+      "title": "VisitRepository.findAllWithPetAndOwner",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=6"
+          }
+        }
+      ]
+    },
+    "0i1m34t": {
+      "title": "VisitRepository.findAllWithPetAndOwner",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=4"
+          }
+        }
+      ]
+    },
+    "1heb9yw": {
+      "title": "VisitRepository.findAllWithPetAndOwner",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=5"
+          }
+        }
+      ]
+    },
+    "094wceq": {
+      "title": "VisitRepository.findAllWithPetAndOwner",
+      "steps": [
+        {
+          "label": "",
+          "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=?",
+          "alternate": {
+            "label": "",
+            "text": "SELECT pt1_0.id, pt1_0.name\nFROM types pt1_0\nWHERE pt1_0.id=7"
+          }
+        }
+      ]
+    },
+    "0g0dpz3": {
+      "title": "Browser → Backend: GET /api/visits",
+      "steps": [
+        {
+          "label": "request",
+          "text": "GET http://127.0.0.1:52450/api/visits\nAccept: application/json, text/plain, */*"
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "http://127.0.0.1:52450/api/visits",
+        "headers": {
+          "Accept": "application/json, text/plain, */*"
+        }
+      }
+    },
+    "1t412nh": {
+      "title": "Backend → Browser: 200",
+      "steps": [
+        {
+          "label": "response body",
+          "text": "[\n  {\n    \"date\": \"2022-09-04\",\n    \"description\": \"spayed\",\n    \"id\": 5,\n    \"petId\": 9,\n    \"petName\": \"Dinah\",\n    \"ownerId\": 8,\n    \"ownerFirstName\": \"Alice\",\n    \"ownerLastName\": \"Liddell\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2023-06-04\",\n    \"description\": \"neutered\",\n    \"id\": 4,\n    \"petId\": 10,\n    \"petName\": \"Cheshire\",\n    \"ownerId\": 8,\n    \"ownerFirstName\": \"Alice\",\n    \"ownerLastName\": \"Liddell\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2024-03-04\",\n    \"description\": \"rabies shot\",\n    \"id\": 3,\n    \"petId\": 10,\n    \"petName\": \"Cheshire\",\n    \"ownerId\": 8,\n    \"ownerFirstName\": \"Alice\",\n    \"ownerLastName\": \"Liddell\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2024-03-04\",\n    \"description\": \"rabies shot\",\n    \"id\": 2,\n    \"petId\": 9,\n    \"petName\": \"Dinah\",\n    \"ownerId\": 8,\n    \"ownerFirstName\": \"Alice\",\n    \"ownerLastName\": \"Liddell\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2025-06-12\",\n    \"description\": \"patient arrived in sealed box; simultaneously alive and dead — diagnosis deferred until observation\",\n    \"id\": 27,\n    \"petId\": 3,\n    \"petName\": \"Milton\",\n    \"ownerId\": 3,\n    \"ownerFirstName\": \"Erwin\",\n    \"ownerLastName\": \"Schroedinger\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2025-08-21\",\n    \"description\": \"wave function collapsed during auscultation; patient definitively purring\",\n    \"id\": 28,\n    \"petId\": 3,\n    \"petName\": \"Milton\",\n    \"ownerId\": 3,\n    \"ownerFirstName\": \"Erwin\",\n    \"ownerLastName\": \"Schroedinger\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2025-10-22\",\n    \"description\": \"skin and scale check\",\n    \"id\": 14,\n    \"petId\": 23,\n    \"petName\": \"Norbert\",\n    \"ownerId\": 18,\n    \"ownerFirstName\": \"Rubeus\",\n    \"ownerLastName\": \"Hagrid\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2025-11-12\",\n    \"description\": \"rabies vaccine\",\n    \"id\": 6,\n    \"petId\": 15,\n    \"petName\": \"Lassie\",\n    \"ownerId\": 12,\n    \"ownerFirstName\": \"Sam\",\n    \"ownerLastName\": \"Carraclough\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2025-11-30\",\n    \"description\": \"trivalent vaccine\",\n    \"id\": 15,\n    \"petId\": 24,\n    \"petName\": \"Crookshanks\",\n    \"ownerId\": 19,\n    \"ownerFirstName\": \"Hermione\",\n    \"ownerLastName\": \"Granger\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2025-12-03\",\n    \"description\": \"annual checkup\",\n    \"id\": 7,\n    \"petId\": 16,\n    \"petName\": \"Mittens\",\n    \"ownerId\": 13,\n    \"ownerFirstName\": \"Beatrix\",\n    \"ownerLastName\": \"Potter\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2025-12-27\",\n    \"description\": \"ate the Christmas tinsel; kept under observation\",\n    \"id\": 1,\n    \"petId\": 1,\n    \"petName\": \"Axel\",\n    \"ownerId\": 1,\n    \"ownerFirstName\": \"Kevin\",\n    \"ownerLastName\": \"McCallister\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-01-15\",\n    \"description\": \"internal deworming\",\n    \"id\": 8,\n    \"petId\": 17,\n    \"petName\": \"Pickles\",\n    \"ownerId\": 13,\n    \"ownerFirstName\": \"Beatrix\",\n    \"ownerLastName\": \"Potter\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-02-14\",\n    \"description\": \"habitat check\",\n    \"id\": 16,\n    \"petId\": 25,\n    \"petName\": \"Șarpe\",\n    \"ownerId\": 4,\n    \"ownerFirstName\": \"Ștefan\",\n    \"ownerLastName\": \"Mureșan\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-02-20\",\n    \"description\": \"beak and nail trim\",\n    \"id\": 9,\n    \"petId\": 18,\n    \"petName\": \"Captain Flint\",\n    \"ownerId\": 14,\n    \"ownerFirstName\": \"Long\",\n    \"ownerLastName\": \"Silver\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-03-05\",\n    \"description\": \"trivalent vaccine\",\n    \"id\": 10,\n    \"petId\": 19,\n    \"petName\": \"Mrs Norris\",\n    \"ownerId\": 15,\n    \"ownerFirstName\": \"Argus\",\n    \"ownerLastName\": \"Filch\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-03-18\",\n    \"description\": \"hind leg surgery\",\n    \"id\": 11,\n    \"petId\": 20,\n    \"petName\": \"Gromit\",\n    \"ownerId\": 16,\n    \"ownerFirstName\": \"Wallace\",\n    \"ownerLastName\": \"Wensleydale\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-03-22\",\n    \"description\": \"allergy treatment\",\n    \"id\": 17,\n    \"petId\": 26,\n    \"petName\": \"Snowy\",\n    \"ownerId\": 21,\n    \"ownerFirstName\": \"Tintin\",\n    \"ownerLastName\": \"Reporter\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-04-02\",\n    \"description\": \"general checkup\",\n    \"id\": 12,\n    \"petId\": 21,\n    \"petName\": \"Hutch\",\n    \"ownerId\": 16,\n    \"ownerFirstName\": \"Wallace\",\n    \"ownerLastName\": \"Wensleydale\",\n    \"vetId\": null,\n    \"vetFirstName\": null,\n    \"vetLastName\": null\n  },\n  {\n    \"date\": \"2026-04-10\",\n    \"description\": \"spay/neuter\",\n    \"id\": 13\n  }\n]\n… clipped by the browser at its 4 KB cap"
+        }
+      ]
+    }
+  }
+}

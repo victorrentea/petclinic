@@ -25,6 +25,25 @@ export class VisitsPage {
     await this.pageTitle.waitFor({state: 'visible', timeout: 10000});
   }
 
+  /** A column heading of the visits table. */
+  column(name: string): Locator {
+    return this.visitsTable.getByRole('columnheader', {name, exact: true});
+  }
+
+  /** The Vet cell of the visit with that description: the vet's full name, or "none". */
+  vetOfVisit(description: string): Locator {
+    return this.rows.filter({hasText: description}).locator('td.visit-vet');
+  }
+
+  /**
+   * Through the menu, as a user gets here: the app stays loaded. `open()` reloads it, and a
+   * traced test then loses the browser spans the page had not exported yet.
+   */
+  async openFromMenu(): Promise<void> {
+    await this.page.locator('a[title="visits"]').click();
+    await this.pageTitle.waitFor({state: 'visible', timeout: 10000});
+  }
+
   async waitForVisitsCount(expectedCount: number): Promise<void> {
     try {
       await this.page.waitForFunction(

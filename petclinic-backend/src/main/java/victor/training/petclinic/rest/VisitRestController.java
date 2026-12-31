@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import victor.training.petclinic.Critical;
 import victor.training.petclinic.mapper.VisitMapper;
 import victor.training.petclinic.domain.Visit;
+import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.VisitDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
@@ -30,10 +31,13 @@ public class VisitRestController {
     private static final Logger log = LoggerFactory.getLogger(VisitRestController.class);
 
     private final VisitRepository visitRepository;
+    private final VetRepository vetRepository;
     private final VisitMapper visitMapper;
 
-    public VisitRestController(VisitRepository visitRepository, VisitMapper visitMapper) {
+    public VisitRestController(VisitRepository visitRepository, VetRepository vetRepository,
+            VisitMapper visitMapper) {
         this.visitRepository = visitRepository;
+        this.vetRepository = vetRepository;
         this.visitMapper = visitMapper;
     }
 
@@ -71,6 +75,7 @@ public class VisitRestController {
     private int bookVisit(VisitDto visitDto) {
         log.info("Booking visit for pet {}: {}", visitDto.getPetId(), visitDto.getDescription());
         Visit visit = visitMapper.toVisit(visitDto);
+        visit.setVet(vetRepository.findNullable(visitDto.getVetId()));
         visitRepository.save(visit);
         return visit.getId();
     }
@@ -80,6 +85,7 @@ public class VisitRestController {
         Visit currentVisit = visitRepository.findById(visitId).orElseThrow();
         currentVisit.setDate(visitDto.getDate());
         currentVisit.setDescription(visitDto.getDescription());
+        currentVisit.setVet(vetRepository.findNullable(visitDto.getVetId()));
         visitRepository.save(currentVisit);
     }
 
